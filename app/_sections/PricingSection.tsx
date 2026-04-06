@@ -1,138 +1,135 @@
-import Link from "next/link";
-import { Check, Zap } from "lucide-react";
+import { Check, Minus } from "lucide-react";
+import { CopyButton } from "@/components/CopyButton";
 
 const PLANS = [
   {
     name: "Free",
-    price: null,
-    description: "Get started with open-source models. No credit card required.",
-    cta: "Get Started Free",
-    ctaHref: "https://github.com/estevam5s/CoreCode.git",
-    highlighted: false,
+    price: "$0",
+    period: "forever",
+    description: "Start building with free-tier providers. No credit card ever.",
+    cta: "Get Started",
+    ctaHref: "https://github.com/estevam5s/CoreCode",
+    highlight: false,
     features: [
-      "Groq — llama-3.3-70b, mixtral (free API)",
-      "Ollama — any model, fully local",
-      "Mock provider for development",
-      "File reader tool",
-      "Bash tool with confirmation",
-      "Web search via DuckDuckGo",
-      "Unlimited local conversations",
-      "Open source — MIT licensed",
+      { label: "Groq (llama, mixtral, gemma)", included: true },
+      { label: "Ollama (local, offline)", included: true },
+      { label: "Mock demo mode", included: true },
+      { label: "All slash commands", included: true },
+      { label: "File reader (@file, @glob)", included: true },
+      { label: "Bash tool (!command)", included: true },
+      { label: "Web search (/search)", included: true },
+      { label: "OpenAI / Gemini / Anthropic", included: false },
+      { label: "History persistence", included: false },
+      { label: "Priority support", included: false },
     ],
   },
   {
     name: "Pro",
     price: "$9",
-    period: "/month",
-    description: "For professionals who need every provider and advanced capabilities.",
-    cta: "Start Pro",
-    ctaHref: "#",
-    highlighted: true,
-    badge: "Most Popular",
+    period: "per month",
+    description: "All providers, unlimited history, and advanced agentic tools.",
+    cta: "Start Free Trial",
+    ctaHref: "https://github.com/estevam5s/CoreCode",
+    highlight: true,
     features: [
-      "Everything in Free",
-      "OpenAI — GPT-4o, o3-mini, and all models",
-      "Anthropic — Claude 3.5 Sonnet & Haiku",
-      "Google Gemini 2.0 Flash & Pro",
-      "OpenAI-compatible APIs (Azure, Perplexity)",
-      "Unlimited conversation history",
-      "Advanced tools: diff, web search, file editor",
-      "Priority support via GitHub",
+      { label: "Everything in Free", included: true },
+      { label: "OpenAI (GPT-4o, o3-mini)", included: true },
+      { label: "Gemini (2.0 Flash, Pro)", included: true },
+      { label: "Anthropic (Claude Sonnet, Opus)", included: true },
+      { label: "Unlimited conversation history", included: true },
+      { label: "Advanced diff & apply agent", included: true },
+      { label: "Project memory & context", included: true },
+      { label: "Priority model access", included: true },
+      { label: "Email support", included: true },
+      { label: "SSO / Team accounts", included: false },
     ],
   },
   {
     name: "Enterprise",
     price: "Custom",
-    description: "For teams that need compliance, custom deployments, and SLAs.",
-    cta: "Contact Us",
+    period: "contact us",
+    description: "For teams and organizations needing custom deployments and SLAs.",
+    cta: "Contact Sales",
     ctaHref: "mailto:hello@corecode.dev",
-    highlighted: false,
+    highlight: false,
     features: [
-      "Everything in Pro",
-      "SSO / SAML authentication",
-      "On-premise deployment option",
-      "Custom model endpoints (Bedrock, Vertex AI)",
-      "Audit logs and compliance reports",
-      "Dedicated Slack support channel",
-      "Custom SLA with uptime guarantee",
-      "Team usage analytics",
+      { label: "Everything in Pro", included: true },
+      { label: "SSO / SAML integration", included: true },
+      { label: "Team management & roles", included: true },
+      { label: "On-premise deployment", included: true },
+      { label: "Custom model endpoints", included: true },
+      { label: "Audit logs", included: true },
+      { label: "SLA & uptime guarantees", included: true },
+      { label: "Dedicated Slack channel", included: true },
+      { label: "Custom integrations", included: true },
+      { label: "Volume pricing", included: true },
     ],
   },
 ];
 
 export function PricingSection() {
   return (
-    <section className="py-24 px-4 sm:px-6 lg:px-8 border-t border-[#1e1e2e]">
+    <section className="py-28 px-4 sm:px-6 lg:px-8 relative">
+      <div className="glow-line opacity-20 absolute top-0 left-0 right-0" />
       <div className="max-w-6xl mx-auto">
-        {/* Section header */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E8955A33] bg-[#E8955A0a] text-xs text-[#E8955A] mb-4">
+        <div className="text-center mb-20">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E8955A33] bg-[#E8955A08] text-xs text-[#E8955A] mb-5 font-mono">
             Pricing
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-            Start free, scale as you grow
+          <h2 className="text-4xl sm:text-5xl font-bold text-white mb-5 tracking-tight">
+            Start free, scale when ready
           </h2>
-          <p className="text-[#888] text-lg max-w-2xl mx-auto">
+          <p className="text-[#666] text-lg max-w-xl mx-auto">
             CoreCode is open source and free to use with Groq and Ollama.
-            Upgrade when you need more providers or advanced features.
+            Upgrade for premium providers and team features.
           </p>
         </div>
 
-        {/* Pricing grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {PLANS.map((plan) => (
             <div
               key={plan.name}
-              className={`relative rounded-xl p-6 border transition-all duration-300 ${
-                plan.highlighted
-                  ? "border-[#E8955A] bg-[#E8955A08] glow-orange"
-                  : "border-[#1e1e2e] bg-[#111118] hover:border-[#E8955A33]"
+              className={`relative rounded-2xl p-7 flex flex-col transition-all duration-300 ${
+                plan.highlight
+                  ? "border border-[#E8955A44] bg-[#111118] shadow-xl shadow-[#E8955A11]"
+                  : "border border-[#1e1e2e] bg-[#0d0d14] hover:border-[#2a2a3a]"
               }`}
             >
-              {plan.badge && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="flex items-center gap-1 text-xs px-3 py-1 rounded-full bg-[#E8955A] text-white font-medium">
-                    <Zap className="w-3 h-3" />
-                    {plan.badge}
-                  </span>
+              {plan.highlight && (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#E8955A] text-white text-xs font-bold">
+                  Most Popular
                 </div>
               )}
 
               <div className="mb-6">
-                <h3 className="text-white font-bold text-lg mb-1">{plan.name}</h3>
-                <div className="flex items-baseline gap-1 mb-3">
-                  {plan.price === null ? (
-                    <span className="text-3xl font-bold text-white">Free</span>
-                  ) : plan.price === "Custom" ? (
-                    <span className="text-3xl font-bold text-white">Custom</span>
-                  ) : (
-                    <>
-                      <span className="text-3xl font-bold text-white">{plan.price}</span>
-                      <span className="text-[#666] text-sm">{plan.period}</span>
-                    </>
-                  )}
+                <h3 className="text-white font-bold text-xl mb-1">{plan.name}</h3>
+                <div className="flex items-end gap-1 mb-3">
+                  <span className="text-4xl font-bold text-white">{plan.price}</span>
+                  <span className="text-[#555] text-sm mb-1">/{plan.period}</span>
                 </div>
-                <p className="text-[#666] text-sm">{plan.description}</p>
+                <p className="text-[#555] text-sm leading-relaxed">{plan.description}</p>
               </div>
 
               <a
                 href={plan.ctaHref}
-                target={plan.ctaHref.startsWith("http") ? "_blank" : undefined}
-                rel={plan.ctaHref.startsWith("http") ? "noopener noreferrer" : undefined}
-                className={`block w-full text-center py-2.5 rounded-lg text-sm font-semibold transition-colors mb-6 ${
-                  plan.highlighted
-                    ? "bg-[#E8955A] text-white hover:bg-[#D4603A]"
-                    : "border border-[#1e1e2e] text-white hover:border-[#E8955A] hover:text-[#E8955A]"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`w-full py-2.5 rounded-lg text-sm font-semibold text-center transition-all mb-7 ${
+                  plan.highlight
+                    ? "bg-[#E8955A] text-white hover:bg-[#D4603A] shadow-lg shadow-[#E8955A22]"
+                    : "border border-[#2a2a3a] text-[#888] hover:text-white hover:border-[#444]"
                 }`}
               >
                 {plan.cta}
               </a>
 
-              <ul className="space-y-3">
-                {plan.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-[#E8955A] flex-shrink-0 mt-0.5" />
-                    <span className="text-[#888] text-sm">{feature}</span>
+              <ul className="space-y-3 flex-1">
+                {plan.features.map((f) => (
+                  <li key={f.label} className="flex items-start gap-3 text-sm">
+                    {f.included
+                      ? <Check className="w-4 h-4 text-[#E8955A] flex-shrink-0 mt-0.5" />
+                      : <Minus className="w-4 h-4 text-[#333] flex-shrink-0 mt-0.5" />}
+                    <span className={f.included ? "text-[#888]" : "text-[#333]"}>{f.label}</span>
                   </li>
                 ))}
               </ul>
@@ -140,10 +137,19 @@ export function PricingSection() {
           ))}
         </div>
 
-        <div className="text-center mt-10">
-          <Link href="/pricing" className="text-sm text-[#555] hover:text-[#E8955A] transition-colors">
-            See full feature comparison →
-          </Link>
+        {/* Free tier note */}
+        <div className="mt-10 rounded-xl border border-[#1e1e2e] bg-[#0d0d14] p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="flex-1">
+            <p className="text-white text-sm font-semibold mb-1">Start for free right now</p>
+            <p className="text-[#555] text-xs">No account needed. Just install and add your Groq key.</p>
+          </div>
+          <div className="flex items-center gap-2 rounded-lg border border-[#1e1e2e] bg-[#111118] px-4 py-2">
+            <span className="text-[#E8955A] text-xs font-mono">$</span>
+            <code className="text-[#a8a8b8] text-xs font-mono whitespace-nowrap">
+              curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh
+            </code>
+            <CopyButton text="curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh" />
+          </div>
         </div>
       </div>
     </section>

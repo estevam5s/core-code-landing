@@ -1,168 +1,137 @@
-import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import { CopyButton } from "@/components/CopyButton";
 
 const PROVIDERS = [
   {
     name: "Groq",
-    slug: "groq",
-    description: "Ultra-fast inference on LPU hardware. llama-3.3-70b at 800+ tokens/sec. Free tier with generous limits.",
-    models: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b", "gemma2-9b-it"],
-    badge: "FREE",
-    badgeColor: "text-green-400 border-green-500 bg-green-500/10",
+    tag: "FREE",
+    tagColor: "#22c55e",
+    tagBg: "#22c55e15",
+    description: "Ultra-fast inference on open-source models. No credit card required. Best way to get started.",
+    models: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768", "gemma2-9b-it", "deepseek-r1-distill-llama-70b"],
     envKey: "GROQ_API_KEY",
-    apiUrl: "https://console.groq.com",
-    color: "#f5a623",
-    logo: "G",
-  },
-  {
-    name: "OpenAI",
-    slug: "openai",
-    description: "The gold standard. GPT-4o, GPT-4o-mini, and o3 reasoning models. Industry-leading code quality.",
-    models: ["gpt-4o", "gpt-4o-mini", "o3-mini", "gpt-4-turbo"],
-    badge: null,
-    badgeColor: "",
-    envKey: "OPENAI_API_KEY",
-    apiUrl: "https://platform.openai.com",
-    color: "#10a37f",
-    logo: "O",
-  },
-  {
-    name: "Gemini",
-    slug: "gemini",
-    description: "Google's multimodal powerhouse. Gemini 2.0 Flash is blazing fast and cost-effective for code tasks.",
-    models: ["gemini-2.0-flash-exp", "gemini-1.5-pro", "gemini-1.5-flash"],
-    badge: null,
-    badgeColor: "",
-    envKey: "GEMINI_API_KEY",
-    apiUrl: "https://aistudio.google.com",
-    color: "#4285f4",
-    logo: "G",
-  },
-  {
-    name: "Anthropic",
-    slug: "anthropic",
-    description: "Claude 3.5 Sonnet and claude-3-haiku. Exceptional for reasoning, code review, and long-context tasks.",
-    models: ["claude-3-5-sonnet-20241022", "claude-3-5-haiku-20241022", "claude-3-opus-20240229"],
-    badge: null,
-    badgeColor: "",
-    envKey: "ANTHROPIC_API_KEY",
-    apiUrl: "https://console.anthropic.com",
-    color: "#cc9b7a",
-    logo: "A",
+    link: "https://console.groq.com",
+    linkLabel: "console.groq.com",
+    speed: "Ultra Fast",
   },
   {
     name: "Ollama",
-    slug: "ollama",
-    description: "Run models 100% locally. Zero latency, zero cost, full privacy. Perfect for offline or sensitive work.",
-    models: ["llama3.2", "qwen2.5-coder:7b", "codellama", "deepseek-coder-v2"],
-    badge: "FREE",
-    badgeColor: "text-green-400 border-green-500 bg-green-500/10",
-    envKey: null,
-    apiUrl: "https://ollama.ai",
-    color: "#ffffff",
-    logo: "O",
+    tag: "LOCAL",
+    tagColor: "#3b82f6",
+    tagBg: "#3b82f615",
+    description: "Run any open-source model on your machine. 100% private. No internet after download.",
+    models: ["qwen2.5-coder:7b", "llama3.2:3b", "llama3.1:8b", "mistral:7b", "deepseek-coder:6.7b", "phi4"],
+    envKey: "OLLAMA_BASE_URL",
+    link: "https://ollama.ai",
+    linkLabel: "ollama.ai",
+    speed: "Offline",
   },
   {
-    name: "Mock",
-    slug: "mock",
-    description: "Built-in mock provider for testing and development. No API key needed. Predictable responses for CI/CD.",
-    models: ["mock-instant", "mock-smart"],
-    badge: "FREE",
-    badgeColor: "text-green-400 border-green-500 bg-green-500/10",
-    envKey: null,
-    apiUrl: null,
-    color: "#666",
-    logo: "M",
+    name: "OpenAI",
+    tag: "PAID",
+    tagColor: "#a3a3a3",
+    tagBg: "#a3a3a315",
+    description: "GPT-4o, o3-mini and the full OpenAI suite. Industry standard with best-in-class code understanding.",
+    models: ["gpt-4o", "gpt-4o-mini", "o1", "o1-mini", "o3-mini", "gpt-4-turbo"],
+    envKey: "OPENAI_API_KEY",
+    link: "https://platform.openai.com/api-keys",
+    linkLabel: "platform.openai.com",
+    speed: "Fast",
+  },
+  {
+    name: "Gemini",
+    tag: "FREE TIER",
+    tagColor: "#f59e0b",
+    tagBg: "#f59e0b15",
+    description: "Google Gemini 2.0 Flash and Pro. Generous free tier via AI Studio. Great for long-context tasks.",
+    models: ["gemini-2.0-flash", "gemini-1.5-pro", "gemini-1.5-flash", "gemini-2.0-pro-exp"],
+    envKey: "GEMINI_API_KEY",
+    link: "https://aistudio.google.com/app/apikey",
+    linkLabel: "aistudio.google.com",
+    speed: "Fast",
+  },
+  {
+    name: "Anthropic",
+    tag: "PAID",
+    tagColor: "#a3a3a3",
+    tagBg: "#a3a3a315",
+    description: "Claude Sonnet, Opus, and Haiku. Best reasoning and instruction-following. Ideal for complex agentic tasks.",
+    models: ["claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5-20251001"],
+    envKey: "ANTHROPIC_API_KEY",
+    link: "https://console.anthropic.com/settings/keys",
+    linkLabel: "console.anthropic.com",
+    speed: "Fast",
+  },
+  {
+    name: "OpenAI-Compatible",
+    tag: "ANY",
+    tagColor: "#8b5cf6",
+    tagBg: "#8b5cf615",
+    description: "LM Studio, vLLM, Together AI, OpenRouter, Mistral — any OpenAI-compatible endpoint works.",
+    models: ["any-model"],
+    envKey: "OPENAI_BASE_URL",
+    link: "https://openrouter.ai",
+    linkLabel: "openrouter.ai",
+    speed: "Varies",
   },
 ];
 
 export function ProvidersSection() {
   return (
-    <section className="py-24 px-4 sm:px-6 lg:px-8 border-t border-[#1e1e2e]">
-      <div className="max-w-6xl mx-auto">
-        {/* Section header */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E8955A33] bg-[#E8955A0a] text-xs text-[#E8955A] mb-4">
+    <section className="py-28 px-4 sm:px-6 lg:px-8 relative">
+      <div className="absolute inset-0 bg-[#E8955A03]" />
+      <div className="max-w-7xl mx-auto relative z-10">
+        <div className="text-center mb-20">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E8955A33] bg-[#E8955A08] text-xs text-[#E8955A] mb-5 font-mono">
             Providers
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-            Every major AI provider, one interface
+          <h2 className="text-4xl sm:text-5xl font-bold text-white mb-5 tracking-tight">
+            Your model, your choice
           </h2>
-          <p className="text-[#888] text-lg max-w-2xl mx-auto">
-            Switch providers with <code className="text-[#E8955A] font-mono text-sm">/provider &lt;name&gt;</code> at any time.
-            Your conversation history is preserved across switches.
+          <p className="text-[#666] text-lg max-w-2xl mx-auto">
+            CoreCode works with every major AI provider. Switch in real-time — no restart needed.
           </p>
         </div>
 
-        {/* Provider grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-          {PROVIDERS.map((provider) => (
-            <div
-              key={provider.name}
-              className="glass rounded-xl p-5 hover:border-[#E8955A33] transition-all duration-300 group"
-            >
-              {/* Header */}
-              <div className="flex items-start justify-between mb-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {PROVIDERS.map((p) => (
+            <div key={p.name} className="card-hover glass rounded-xl p-6 group hover:bg-[#13131f] transition-all duration-300">
+              <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
-                  <div
-                    className="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-sm text-white"
-                    style={{ backgroundColor: provider.color + "22", border: `1px solid ${provider.color}33` }}
+                  <h3 className="text-white font-bold text-lg">{p.name}</h3>
+                  <span
+                    className="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold border"
+                    style={{ color: p.tagColor, background: p.tagBg, borderColor: p.tagColor + "44" }}
                   >
-                    <span style={{ color: provider.color }}>{provider.logo}</span>
-                  </div>
-                  <span className="text-white font-semibold">{provider.name}</span>
+                    {p.tag}
+                  </span>
                 </div>
-                {provider.badge && (
-                  <span className={`text-xs px-2 py-0.5 rounded-full border ${provider.badgeColor}`}>
-                    {provider.badge}
-                  </span>
-                )}
-              </div>
-
-              <p className="text-[#666] text-sm leading-relaxed mb-3">{provider.description}</p>
-
-              {/* Models */}
-              <div className="flex flex-wrap gap-1.5 mb-3">
-                {provider.models.slice(0, 3).map((model) => (
-                  <span key={model} className="text-xs px-1.5 py-0.5 rounded bg-[#1e1e2e] text-[#555] font-mono">
-                    {model}
-                  </span>
-                ))}
-                {provider.models.length > 3 && (
-                  <span className="text-xs px-1.5 py-0.5 rounded bg-[#1e1e2e] text-[#444]">
-                    +{provider.models.length - 3} more
-                  </span>
-                )}
-              </div>
-
-              {/* ENV key */}
-              {provider.envKey && (
-                <div className="text-xs text-[#444] font-mono">
-                  <span className="text-[#666]">env: </span>{provider.envKey}
-                </div>
-              )}
-
-              {provider.apiUrl && (
-                <a
-                  href={provider.apiUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 flex items-center gap-1 text-xs text-[#444] hover:text-[#E8955A] transition-colors"
-                >
-                  Get API key <ExternalLink className="w-3 h-3" />
+                <a href={p.link} target="_blank" rel="noopener noreferrer"
+                  className="text-xs text-[#444] hover:text-[#E8955A] transition-colors font-mono">
+                  {p.linkLabel} →
                 </a>
-              )}
+              </div>
+              <p className="text-[#555] text-sm mb-5 leading-relaxed">{p.description}</p>
+              <div className="mb-5">
+                <p className="text-[#333] text-xs font-mono mb-2 uppercase tracking-widest">Models</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {p.models.map((m) => (
+                    <span key={m} className="text-xs font-mono px-2 py-0.5 rounded bg-[#0d0d14] border border-[#1e1e2e] text-[#666]">
+                      {m}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center gap-2 rounded-lg bg-[#0d0d14] border border-[#1e1e2e] px-3 py-2">
+                <span className="text-[#333] text-xs font-mono">ENV</span>
+                <code className="text-[#E8955A88] text-xs font-mono flex-1">{p.envKey}=your_key</code>
+                <CopyButton text={`${p.envKey}=`} />
+              </div>
+              <div className="mt-4 flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e]" />
+                <span className="text-xs text-[#444] font-mono">{p.speed}</span>
+              </div>
             </div>
           ))}
-        </div>
-
-        <div className="text-center">
-          <Link
-            href="/providers"
-            className="inline-flex items-center gap-2 text-sm text-[#E8955A] hover:text-[#D4603A] transition-colors"
-          >
-            View detailed provider documentation →
-          </Link>
         </div>
       </div>
     </section>
