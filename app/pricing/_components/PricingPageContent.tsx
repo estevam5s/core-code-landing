@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Check, GitFork, Terminal, ExternalLink, Lock, Zap, Package } from "lucide-react";
+import { Check, GitFork, Terminal, ExternalLink, Package } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CopyButton } from "@/components/CopyButton";
-import { PaymentModal } from "@/components/PaymentModal";
+
+const CURL_CMD = "curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh";
+const NPM_CMD = "npm install -g @estevamsl/corecode";
 
 const FEATURES = {
   pt: [
@@ -56,16 +58,12 @@ const FEATURES = {
 const FAQ = {
   pt: [
     {
-      q: "Por que o curl custa R$3?",
-      a: "O script curl é uma forma conveniente de instalar o CoreCode com um único comando no terminal. O valor simbólico de R$3 ajuda a cobrir os custos de hospedagem e manutenção da infraestrutura. O CoreCode em si é e sempre será gratuito — o npm install continua 100% grátis.",
+      q: "É realmente gratuito para sempre?",
+      a: "Sim. O CoreCode é open-source sob licença MIT. Você pode usar, modificar e distribuir livremente. Nunca haverá um plano pago — o projeto é e sempre será gratuito.",
     },
     {
-      q: "O pagamento é único ou recorrente?",
-      a: "Único. Você paga R$3 uma vez via PIX e recebe o comando de instalação curl imediatamente. Sem assinatura, sem cobrança futura.",
-    },
-    {
-      q: "Preciso de conta ou cadastro para pagar?",
-      a: "Não. O pagamento é feito via PIX (QR Code ou copia e cola). Sem cadastro, sem cartão de crédito, sem conta em nenhuma plataforma.",
+      q: "Preciso de conta ou cadastro?",
+      a: "Não. Instale e use. Você só precisa de chaves de API dos provedores de IA que quiser usar (Groq tem tier gratuito sem cartão). Nenhuma conta no CoreCode é necessária.",
     },
     {
       q: "O CoreCode coleta algum dado?",
@@ -82,16 +80,12 @@ const FAQ = {
   ],
   en: [
     {
-      q: "Why does curl cost R$3?",
-      a: "The curl script is a convenient way to install CoreCode with a single terminal command. The symbolic R$3 fee helps cover hosting and infrastructure costs. CoreCode itself is and always will be free — npm install remains 100% free.",
+      q: "Is it really free forever?",
+      a: "Yes. CoreCode is open-source under the MIT license. You can use, modify, and distribute it freely. There will never be a paid plan — the project is and will always remain free.",
     },
     {
-      q: "Is the payment one-time or recurring?",
-      a: "One-time. You pay R$3 once via PIX and receive the curl install command immediately. No subscription, no future charges.",
-    },
-    {
-      q: "Do I need an account to pay?",
-      a: "No. Payment is made via PIX (QR Code or copy & paste). No signup, no credit card, no account on any platform.",
+      q: "Do I need an account or signup?",
+      a: "No. Just install and use. You only need API keys from the AI providers you want to use (Groq has a free tier with no credit card). No CoreCode account is ever needed.",
     },
     {
       q: "Does CoreCode collect any data?",
@@ -111,19 +105,16 @@ const FAQ = {
 const UI = {
   pt: {
     badge: "Preços",
-    heading: "Simples e transparente.",
-    subtitle: "O CoreCode é open-source sob licença MIT. Instale via npm gratuitamente ou via curl por uma taxa única de R$3.",
-    freeTag: "Gratuito",
-    freePeriod: "para sempre",
-    freeDesc: "Via gerenciador de pacotes npm. Sem custo algum.",
-    freeCta: "Instalar via npm",
-    curlTag: "R$ 3",
-    curlPeriod: "pagamento único",
-    curlDesc: "Via script curl. Um pagamento PIX único e simbólico.",
-    curlCta: "Pagar R$3 e instalar via curl",
-    curlBadge: "PIX",
-    curlNote: "Pagamento único via PIX • Sem recorrência • Sem cadastro",
-    whatsIncluded: "Tudo incluído nos dois planos",
+    heading: "100% gratuito.",
+    headingAccent: "Para sempre.",
+    subtitle: "CoreCode é open-source sob licença MIT. Sem planos pagos, sem freemium, sem limites artificiais. Instale e use agora.",
+    planName: "Grátis",
+    planPeriod: "para sempre",
+    planDesc: "Todos os recursos, todos os provedores, sem restrições.",
+    planCta: "Ver no GitHub",
+    whatsIncluded: "Tudo incluído",
+    installTitle: "Instalar em um comando",
+    installDesc: "Funciona no macOS, Linux e WSL. Node.js 20+ necessário.",
     openSource: "Open Source",
     openSourceDesc: "Código totalmente auditável no GitHub. Faça fork, contribua, personalize.",
     viewGitHub: "Ver no GitHub",
@@ -137,19 +128,16 @@ const UI = {
   },
   en: {
     badge: "Pricing",
-    heading: "Simple and transparent.",
-    subtitle: "CoreCode is open-source under the MIT license. Install via npm for free or via curl for a one-time R$3 fee.",
-    freeTag: "Free",
-    freePeriod: "forever",
-    freeDesc: "Via npm package manager. Absolutely no cost.",
-    freeCta: "Install via npm",
-    curlTag: "R$ 3",
-    curlPeriod: "one-time payment",
-    curlDesc: "Via curl script. A single symbolic PIX payment.",
-    curlCta: "Pay R$3 and install via curl",
-    curlBadge: "PIX",
-    curlNote: "One-time PIX payment • No subscription • No signup",
-    whatsIncluded: "Everything included in both plans",
+    heading: "100% free.",
+    headingAccent: "Forever.",
+    subtitle: "CoreCode is open-source under the MIT license. No paid plans, no freemium, no artificial limits. Install and use right now.",
+    planName: "Free",
+    planPeriod: "forever",
+    planDesc: "Every feature, every provider, no restrictions.",
+    planCta: "View on GitHub",
+    whatsIncluded: "Everything included",
+    installTitle: "Install in one command",
+    installDesc: "Works on macOS, Linux, and WSL. Node.js 20+ required.",
     openSource: "Open Source",
     openSourceDesc: "Fully auditable code on GitHub. Fork it, contribute, customize.",
     viewGitHub: "View on GitHub",
@@ -168,7 +156,8 @@ export function PricingPageContent() {
   const ui = UI[lang];
   const features = FEATURES[lang];
   const faqs = FAQ[lang];
-  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [installTab, setInstallTab] = useState<"npm" | "curl">("npm");
+  const cmd = installTab === "curl" ? CURL_CMD : NPM_CMD;
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
@@ -179,115 +168,92 @@ export function PricingPageContent() {
           {ui.badge}
         </div>
         <h1 className="text-5xl sm:text-6xl font-bold text-white mb-4 tracking-tight">
-          {ui.heading}
+          {ui.heading}{" "}
+          <span className="text-[#E8955A]">{ui.headingAccent}</span>
         </h1>
         <p className="text-[#888] text-lg max-w-2xl mx-auto leading-relaxed">
           {ui.subtitle}
         </p>
       </div>
 
-      {/* Two plan cards */}
-      <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto mb-16">
-
-        {/* Free — npm */}
-        <div className="relative rounded-2xl border border-[#1e1e2e] bg-[#111118] p-8 flex flex-col">
-          <div className="flex items-center gap-2 mb-6">
-            <div className="w-8 h-8 rounded-lg bg-[#E8955A15] border border-[#E8955A33] flex items-center justify-center">
-              <Package className="w-4 h-4 text-[#E8955A]" />
-            </div>
-            <span className="text-xs font-mono text-[#E8955A] uppercase tracking-widest">npm</span>
-          </div>
-
-          <div className="mb-6">
-            <div className="flex items-end gap-2 mb-1">
-              <span className="text-5xl font-black text-white">$0</span>
-              <span className="text-[#555] text-sm mb-2">/ {ui.freePeriod}</span>
-            </div>
-            <span className="inline-block px-2 py-0.5 rounded-full bg-[#22c55e15] border border-[#22c55e33] text-[#22c55e] text-xs font-mono">
-              {ui.freeTag}
+      {/* Single plan card */}
+      <div className="max-w-2xl mx-auto mb-16">
+        <div className="relative rounded-2xl border border-[#E8955A44] bg-[#111118] shadow-2xl shadow-[#E8955A11] p-8">
+          <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+            <span className="flex items-center gap-2 text-sm px-5 py-1.5 rounded-full bg-[#E8955A] text-white font-semibold shadow-lg">
+              🎉 {ui.planName} — {ui.planPeriod}
             </span>
           </div>
 
-          <p className="text-[#666] text-sm mb-6 leading-relaxed">{ui.freeDesc}</p>
-
-          <div className="flex items-center gap-3 rounded-lg bg-[#0d0d14] border border-[#1e1e2e] px-4 py-3 mb-6">
-            <span className="text-[#E8955A] text-sm font-mono flex-shrink-0">$</span>
-            <code className="text-[#a8a8b8] text-xs font-mono flex-1 overflow-x-auto whitespace-nowrap scrollbar-none">
-              npm install -g @estevamsl/corecode
-            </code>
-            <CopyButton text="npm install -g @estevamsl/corecode" />
+          <div className="text-center mb-8 pt-4">
+            <div className="flex items-end justify-center gap-2 mb-2">
+              <span className="text-7xl font-black text-white">$0</span>
+              <span className="text-[#555] text-lg mb-3">/ {ui.planPeriod}</span>
+            </div>
+            <p className="text-[#888] text-sm">{ui.planDesc}</p>
           </div>
 
           <a
-            href="https://www.npmjs.com/package/@estevamsl/corecode"
+            href="https://github.com/estevam5s/CoreCode"
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-auto flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-[#2a2a3a] text-[#888] font-semibold text-sm hover:text-white hover:border-[#444] transition-colors"
+            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[#E8955A] text-white font-bold text-base hover:bg-[#D4603A] transition-colors shadow-lg shadow-[#E8955A22] mb-8"
           >
-            <Zap className="w-4 h-4" />
-            {ui.freeCta}
+            <Terminal className="w-4 h-4" />
+            {ui.planCta}
           </a>
-        </div>
 
-        {/* Curl — R$3 PIX */}
-        <div className="relative rounded-2xl border border-[#E8955A44] bg-[#111118] shadow-2xl shadow-[#E8955A11] p-8 flex flex-col">
-          {/* Popular badge */}
-          <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-            <span className="flex items-center gap-1.5 text-xs px-4 py-1 rounded-full bg-[#E8955A] text-white font-semibold shadow-lg">
-              <Lock className="w-3 h-3" />
-              {ui.curlBadge}
-            </span>
+          {/* Feature list */}
+          <p className="text-xs text-[#555] uppercase tracking-widest font-mono mb-4">{ui.whatsIncluded}</p>
+          <div className="grid sm:grid-cols-2 gap-2">
+            {features.map((f) => (
+              <div key={f} className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-[#E8955A] flex-shrink-0 mt-0.5" />
+                <span className="text-[#888] text-sm">{f}</span>
+              </div>
+            ))}
           </div>
-
-          <div className="flex items-center gap-2 mb-6 mt-2">
-            <div className="w-8 h-8 rounded-lg bg-[#E8955A15] border border-[#E8955A33] flex items-center justify-center">
-              <Terminal className="w-4 h-4 text-[#E8955A]" />
-            </div>
-            <span className="text-xs font-mono text-[#E8955A] uppercase tracking-widest">curl</span>
-          </div>
-
-          <div className="mb-6">
-            <div className="flex items-end gap-2 mb-1">
-              <span className="text-5xl font-black text-white">R$3</span>
-              <span className="text-[#555] text-sm mb-2">/ {ui.curlPeriod}</span>
-            </div>
-            <span className="inline-block px-2 py-0.5 rounded-full bg-[#E8955A15] border border-[#E8955A33] text-[#E8955A] text-xs font-mono">
-              PIX
-            </span>
-          </div>
-
-          <p className="text-[#666] text-sm mb-6 leading-relaxed">{ui.curlDesc}</p>
-
-          {/* Blurred command preview */}
-          <div className="flex items-center gap-3 rounded-lg bg-[#0d0d14] border border-[#E8955A22] px-4 py-3 mb-6">
-            <Lock className="w-4 h-4 text-[#E8955A] flex-shrink-0" />
-            <code className="text-[#a8a8b8] text-xs font-mono flex-1 blur-[4px] select-none whitespace-nowrap">
-              curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh
-            </code>
-          </div>
-
-          <button
-            onClick={() => setPaymentOpen(true)}
-            className="mt-auto flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[#E8955A] text-white font-bold text-sm hover:bg-[#D4603A] transition-colors shadow-lg shadow-[#E8955A22]"
-          >
-            <Lock className="w-4 h-4" />
-            {ui.curlCta}
-          </button>
-
-          <p className="text-center text-[#444] text-xs mt-3 font-mono">{ui.curlNote}</p>
         </div>
       </div>
 
-      {/* Feature list — shared */}
-      <div className="mb-16 rounded-xl border border-[#1e1e2e] bg-[#111118] p-8">
-        <p className="text-xs text-[#555] uppercase tracking-widest font-mono mb-6">{ui.whatsIncluded}</p>
-        <div className="grid sm:grid-cols-2 gap-2.5">
-          {features.map((f) => (
-            <div key={f} className="flex items-start gap-2.5">
-              <Check className="w-4 h-4 text-[#E8955A] flex-shrink-0 mt-0.5" />
-              <span className="text-[#888] text-sm">{f}</span>
+      {/* Install section */}
+      <div className="mb-16 rounded-xl border border-[#1e1e2e] bg-[#111118] overflow-hidden">
+        <div className="px-6 pt-6 pb-4 border-b border-[#1e1e2e]">
+          <h2 className="text-white font-bold text-lg mb-1">{ui.installTitle}</h2>
+          <p className="text-[#555] text-sm">{ui.installDesc}</p>
+        </div>
+        <div className="p-6">
+          {/* Tab switcher */}
+          <div className="flex items-center gap-1 mb-4">
+            <div className="flex items-center gap-1 rounded-lg border border-[#1e1e2e] bg-[#0d0d14] p-0.5">
+              <button
+                onClick={() => setInstallTab("npm")}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono transition-all ${
+                  installTab === "npm"
+                    ? "bg-[#E8955A] text-white"
+                    : "text-[#555] hover:text-[#888]"
+                }`}
+              >
+                <Package className="w-3 h-3" />
+                npm
+              </button>
+              <button
+                onClick={() => setInstallTab("curl")}
+                className={`px-3 py-1.5 rounded-md text-xs font-mono transition-all ${
+                  installTab === "curl"
+                    ? "bg-[#E8955A] text-white"
+                    : "text-[#555] hover:text-[#888]"
+                }`}
+              >
+                curl
+              </button>
             </div>
-          ))}
+          </div>
+          <div className="flex items-center gap-3 rounded-lg bg-[#0d0d14] border border-[#1e1e2e] px-4 py-3">
+            <span className="text-[#E8955A] text-sm font-mono">$</span>
+            <code className="text-[#a8a8b8] text-sm font-mono flex-1 overflow-x-auto whitespace-nowrap scrollbar-none">{cmd}</code>
+            <CopyButton text={cmd} />
+          </div>
         </div>
       </div>
 
@@ -344,8 +310,6 @@ export function PricingPageContent() {
           ))}
         </div>
       </div>
-
-      <PaymentModal open={paymentOpen} onClose={() => setPaymentOpen(false)} />
     </div>
   );
 }

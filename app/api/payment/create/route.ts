@@ -42,16 +42,35 @@ export async function POST() {
     // Normalize: AbacatePay may wrap in { data: { ... } } or return directly
     const payload = data?.data ?? data;
 
+    // Log every key so we can see the exact field names returned
+    console.log("[AbacatePay create] payload keys:", Object.keys(payload));
+
     // Map all possible field names for the PIX code and QR base64
+    const brCode =
+      payload.brCode ?? payload.pixCode ?? payload.qrCode ?? payload.emv ?? payload.code ?? "";
+
+    // AbacatePay often returns qrCodeImage as the base64 (sometimes with data: prefix)
+    const qrCodeBase64 =
+      payload.qrCodeImage ??
+      payload.brCodeBase64 ??
+      payload.qrCodeBase64 ??
+      payload.pixQrCode ??
+      payload.qrCode64 ??
+      null;
+
     const normalized = {
-      id:            payload.id,
-      brCode:        payload.brCode ?? payload.pixCode ?? payload.qrCode ?? payload.emv ?? "",
-      qrCodeBase64:  payload.brCodeBase64 ?? payload.qrCodeBase64 ?? payload.pixQrCode ?? payload.qrCodeImage ?? null,
-      expiresAt:     payload.expiresAt ?? payload.expireAt ?? payload.expirationDate ?? null,
-      status:        payload.status ?? "PENDING",
+      id:           payload.id,
+      brCode,
+      qrCodeBase64,
+      expiresAt:    payload.expiresAt ?? payload.expireAt ?? payload.expirationDate ?? null,
+      status:       payload.status ?? "PENDING",
     };
 
-    console.log("[AbacatePay create] normalized:", JSON.stringify(normalized, null, 2));
+    console.log("[AbacatePay create] normalized:", JSON.stringify({
+      ...normalized,
+      brCode: normalized.brCode?.slice(0, 30) + "...",
+      qrCodeBase64: normalized.qrCodeBase64 ? normalized.qrCodeBase64.slice(0, 40) + "..." : null,
+    }, null, 2));
 
     return NextResponse.json(normalized);
   } catch (err) {

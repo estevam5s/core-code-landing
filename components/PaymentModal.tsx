@@ -107,9 +107,9 @@ function useCountdown(targetDate: string | undefined) {
 }
 
 function QRDisplay({ brCode, base64 }: { brCode: string; base64?: string }) {
-  // Prefer base64 from AbacatePay, otherwise generate via our server route
+  // AbacatePay may return base64 with or without the data: prefix
   const qrUrl = base64
-    ? `data:image/png;base64,${base64}`
+    ? base64.startsWith("data:") ? base64 : `data:image/png;base64,${base64}`
     : `/api/payment/qrcode?data=${encodeURIComponent(brCode)}`;
 
   return (
