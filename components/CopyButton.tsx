@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Copy, Check } from "lucide-react";
 import { clsx } from "clsx";
 
+const CURL_INDICATOR = "install.sh | sh";
+
 interface CopyButtonProps {
   text: string;
   className?: string;
@@ -17,6 +19,11 @@ export function CopyButton({ text, className, variant = "icon" }: CopyButtonProp
     await navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+
+    // Track curl install copies
+    if (text.includes(CURL_INDICATOR)) {
+      fetch("/api/track-curl", { method: "POST" }).catch(() => {});
+    }
   };
 
   if (variant === "text") {
