@@ -15,6 +15,9 @@ export function Navbar() {
     { label: t.nav.docs, href: "/docs" },
     { label: t.nav.pricing, href: "/pricing" },
     { label: t.nav.providers, href: "/providers" },
+    { label: t.nav.changelog, href: "/changelog" },
+    { label: t.nav.blog, href: "/blog" },
+    { label: t.nav.community, href: "/community" },
   ];
 
   return (
