@@ -1,65 +1,71 @@
 "use client";
 
-import { Check, GitFork, Terminal, ExternalLink } from "lucide-react";
+import { useState } from "react";
+import { Check, GitFork, Terminal, ExternalLink, Lock, Zap, Package } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CopyButton } from "@/components/CopyButton";
+import { PaymentModal } from "@/components/PaymentModal";
 
 const FEATURES = {
   pt: [
-    { label: "Groq (llama-3.3-70b, mixtral, gemma)", included: true },
-    { label: "Ollama (modelos locais, 100% offline)", included: true },
-    { label: "OpenAI (GPT-4o, o3-mini)", included: true },
-    { label: "Google Gemini (2.0 Flash, Pro)", included: true },
-    { label: "Anthropic (Claude Sonnet, Opus)", included: true },
-    { label: "OpenAI-Compatible (vLLM, OpenRouter, etc.)", included: true },
-    { label: "Modo demo Mock (sem chave necessária)", included: true },
-    { label: "Todos os 20+ slash commands", included: true },
-    { label: "Leitor de arquivos (@file, @glob)", included: true },
-    { label: "Ferramenta Bash (!comando)", included: true },
-    { label: "Busca na web (/search DuckDuckGo)", included: true },
-    { label: "Agente diff & apply de código", included: true },
-    { label: "Gestão de sessão (/save, /compact, /export)", included: true },
-    { label: "Chaves em runtime (/key provider key)", included: true },
-    { label: "System prompt customizado (/system)", included: true },
-    { label: "Histórico de conversa completo", included: true },
-    { label: "Modelos e endpoints customizados (/add)", included: true },
-    { label: "Zero telemetria — totalmente privado", included: true },
-    { label: "Licença MIT — código totalmente aberto", included: true },
-    { label: "Sem conta, sem cadastro, sem cartão", included: true },
+    "Groq (llama-3.3-70b, mixtral, gemma)",
+    "Ollama (modelos locais, 100% offline)",
+    "OpenAI (GPT-4o, o3-mini)",
+    "Google Gemini (2.0 Flash, Pro)",
+    "Anthropic (Claude Sonnet, Opus)",
+    "OpenAI-Compatible (vLLM, OpenRouter, etc.)",
+    "Modo demo Mock (sem chave necessária)",
+    "Todos os 20+ slash commands",
+    "Leitor de arquivos (@file, @glob)",
+    "Ferramenta Bash (!comando)",
+    "Busca na web (/search DuckDuckGo)",
+    "Agente diff & apply de código",
+    "Gestão de sessão (/save, /compact, /export)",
+    "Chaves em runtime (/key provider key)",
+    "System prompt customizado (/system)",
+    "Histórico de conversa completo",
+    "Modelos e endpoints customizados (/add)",
+    "Zero telemetria — totalmente privado",
+    "Licença MIT — código totalmente aberto",
+    "Sem conta, sem cadastro, sem cartão",
   ],
   en: [
-    { label: "Groq (llama-3.3-70b, mixtral, gemma)", included: true },
-    { label: "Ollama (local models, 100% offline)", included: true },
-    { label: "OpenAI (GPT-4o, o3-mini)", included: true },
-    { label: "Google Gemini (2.0 Flash, Pro)", included: true },
-    { label: "Anthropic (Claude Sonnet, Opus)", included: true },
-    { label: "OpenAI-Compatible (vLLM, OpenRouter, etc.)", included: true },
-    { label: "Mock demo mode (no key needed)", included: true },
-    { label: "All 20+ slash commands", included: true },
-    { label: "File reader (@file, @glob)", included: true },
-    { label: "Bash tool (!command)", included: true },
-    { label: "Web search (/search DuckDuckGo)", included: true },
-    { label: "Code diff & apply agent", included: true },
-    { label: "Session management (/save, /compact, /export)", included: true },
-    { label: "Runtime API keys (/key provider key)", included: true },
-    { label: "Custom system prompt (/system)", included: true },
-    { label: "Full conversation history", included: true },
-    { label: "Custom models & endpoints (/add)", included: true },
-    { label: "Zero telemetry — fully private", included: true },
-    { label: "MIT License — fully open source", included: true },
-    { label: "No account, no signup, no credit card", included: true },
+    "Groq (llama-3.3-70b, mixtral, gemma)",
+    "Ollama (local models, 100% offline)",
+    "OpenAI (GPT-4o, o3-mini)",
+    "Google Gemini (2.0 Flash, Pro)",
+    "Anthropic (Claude Sonnet, Opus)",
+    "OpenAI-Compatible (vLLM, OpenRouter, etc.)",
+    "Mock demo mode (no key needed)",
+    "All 20+ slash commands",
+    "File reader (@file, @glob)",
+    "Bash tool (!command)",
+    "Web search (/search DuckDuckGo)",
+    "Code diff & apply agent",
+    "Session management (/save, /compact, /export)",
+    "Runtime API keys (/key provider key)",
+    "Custom system prompt (/system)",
+    "Full conversation history",
+    "Custom models & endpoints (/add)",
+    "Zero telemetry — fully private",
+    "MIT License — fully open source",
+    "No account, no signup, no credit card",
   ],
 };
 
 const FAQ = {
   pt: [
     {
-      q: "É realmente gratuito para sempre?",
-      a: "Sim. O CoreCode é open-source sob licença MIT. Você pode usar, modificar e distribuir livremente. Nunca haverá um plano pago — o projeto é e sempre será gratuito.",
+      q: "Por que o curl custa R$3?",
+      a: "O script curl é uma forma conveniente de instalar o CoreCode com um único comando no terminal. O valor simbólico de R$3 ajuda a cobrir os custos de hospedagem e manutenção da infraestrutura. O CoreCode em si é e sempre será gratuito — o npm install continua 100% grátis.",
     },
     {
-      q: "Preciso de conta ou cadastro?",
-      a: "Não. Instale e use. Você só precisa de chaves de API dos provedores de IA que quiser usar (Groq tem tier gratuito sem cartão). Nenhuma conta no CoreCode é necessária.",
+      q: "O pagamento é único ou recorrente?",
+      a: "Único. Você paga R$3 uma vez via PIX e recebe o comando de instalação curl imediatamente. Sem assinatura, sem cobrança futura.",
+    },
+    {
+      q: "Preciso de conta ou cadastro para pagar?",
+      a: "Não. O pagamento é feito via PIX (QR Code ou copia e cola). Sem cadastro, sem cartão de crédito, sem conta em nenhuma plataforma.",
     },
     {
       q: "O CoreCode coleta algum dado?",
@@ -71,17 +77,21 @@ const FAQ = {
     },
     {
       q: "Posso contribuir com o projeto?",
-      a: "Sim! O repositório está aberto no GitHub. PRs, issues e sugestões são muito bem-vindos. Leia o guia de contribuição no README.",
+      a: "Sim! O repositório está aberto no GitHub. PRs, issues e sugestões são muito bem-vindos.",
     },
   ],
   en: [
     {
-      q: "Is it really free forever?",
-      a: "Yes. CoreCode is open-source under the MIT license. You can use, modify, and distribute it freely. There will never be a paid plan — the project is and will always remain free.",
+      q: "Why does curl cost R$3?",
+      a: "The curl script is a convenient way to install CoreCode with a single terminal command. The symbolic R$3 fee helps cover hosting and infrastructure costs. CoreCode itself is and always will be free — npm install remains 100% free.",
     },
     {
-      q: "Do I need an account or signup?",
-      a: "No. Just install and use. You only need API keys from the AI providers you want to use (Groq has a free tier with no credit card). No CoreCode account is ever needed.",
+      q: "Is the payment one-time or recurring?",
+      a: "One-time. You pay R$3 once via PIX and receive the curl install command immediately. No subscription, no future charges.",
+    },
+    {
+      q: "Do I need an account to pay?",
+      a: "No. Payment is made via PIX (QR Code or copy & paste). No signup, no credit card, no account on any platform.",
     },
     {
       q: "Does CoreCode collect any data?",
@@ -93,7 +103,7 @@ const FAQ = {
     },
     {
       q: "Can I contribute to the project?",
-      a: "Yes! The repository is open on GitHub. PRs, issues, and suggestions are very welcome. Read the contribution guide in the README.",
+      a: "Yes! The repository is open on GitHub. PRs, issues, and suggestions are very welcome.",
     },
   ],
 };
@@ -101,19 +111,19 @@ const FAQ = {
 const UI = {
   pt: {
     badge: "Preços",
-    heading: "100% gratuito.",
-    headingAccent: "Para sempre.",
-    subtitle: "CoreCode é open-source sob licença MIT. Sem planos pagos, sem freemium, sem limites artificiais. Instale e use agora.",
-    planName: "Grátis",
-    planPrice: "$0",
-    planPeriod: "para sempre",
-    planDesc: "Todos os recursos, todos os provedores, sem restrições.",
-    planCta: "Instalar Agora",
-    whatsIncluded: "Tudo incluído",
-    installTitle: "Instalar em um comando",
-    installDesc: "Funciona no macOS, Linux e WSL. Node.js 20+ necessário.",
-    installTabNpm: "npm",
-    installTabCurl: "curl",
+    heading: "Simples e transparente.",
+    subtitle: "O CoreCode é open-source sob licença MIT. Instale via npm gratuitamente ou via curl por uma taxa única de R$3.",
+    freeTag: "Gratuito",
+    freePeriod: "para sempre",
+    freeDesc: "Via gerenciador de pacotes npm. Sem custo algum.",
+    freeCta: "Instalar via npm",
+    curlTag: "R$ 3",
+    curlPeriod: "pagamento único",
+    curlDesc: "Via script curl. Um pagamento PIX único e simbólico.",
+    curlCta: "Pagar R$3 e instalar via curl",
+    curlBadge: "PIX",
+    curlNote: "Pagamento único via PIX • Sem recorrência • Sem cadastro",
+    whatsIncluded: "Tudo incluído nos dois planos",
     openSource: "Open Source",
     openSourceDesc: "Código totalmente auditável no GitHub. Faça fork, contribua, personalize.",
     viewGitHub: "Ver no GitHub",
@@ -127,19 +137,19 @@ const UI = {
   },
   en: {
     badge: "Pricing",
-    heading: "100% free.",
-    headingAccent: "Forever.",
-    subtitle: "CoreCode is open-source under the MIT license. No paid plans, no freemium, no artificial limits. Install and use right now.",
-    planName: "Free",
-    planPrice: "$0",
-    planPeriod: "forever",
-    planDesc: "Every feature, every provider, no restrictions.",
-    planCta: "Install Now",
-    whatsIncluded: "Everything included",
-    installTitle: "Install in one command",
-    installDesc: "Works on macOS, Linux, and WSL. Node.js 20+ required.",
-    installTabNpm: "npm",
-    installTabCurl: "curl",
+    heading: "Simple and transparent.",
+    subtitle: "CoreCode is open-source under the MIT license. Install via npm for free or via curl for a one-time R$3 fee.",
+    freeTag: "Free",
+    freePeriod: "forever",
+    freeDesc: "Via npm package manager. Absolutely no cost.",
+    freeCta: "Install via npm",
+    curlTag: "R$ 3",
+    curlPeriod: "one-time payment",
+    curlDesc: "Via curl script. A single symbolic PIX payment.",
+    curlCta: "Pay R$3 and install via curl",
+    curlBadge: "PIX",
+    curlNote: "One-time PIX payment • No subscription • No signup",
+    whatsIncluded: "Everything included in both plans",
     openSource: "Open Source",
     openSourceDesc: "Fully auditable code on GitHub. Fork it, contribute, customize.",
     viewGitHub: "View on GitHub",
@@ -158,6 +168,7 @@ export function PricingPageContent() {
   const ui = UI[lang];
   const features = FEATURES[lang];
   const faqs = FAQ[lang];
+  const [paymentOpen, setPaymentOpen] = useState(false);
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
@@ -168,78 +179,115 @@ export function PricingPageContent() {
           {ui.badge}
         </div>
         <h1 className="text-5xl sm:text-6xl font-bold text-white mb-4 tracking-tight">
-          {ui.heading}{" "}
-          <span className="text-[#E8955A]">{ui.headingAccent}</span>
+          {ui.heading}
         </h1>
         <p className="text-[#888] text-lg max-w-2xl mx-auto leading-relaxed">
           {ui.subtitle}
         </p>
       </div>
 
-      {/* Single plan card */}
-      <div className="max-w-2xl mx-auto mb-16">
-        <div className="relative rounded-2xl border border-[#E8955A44] bg-[#111118] shadow-2xl shadow-[#E8955A11] p-8">
-          {/* "Forever free" badge */}
-          <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-            <span className="flex items-center gap-2 text-sm px-5 py-1.5 rounded-full bg-[#E8955A] text-white font-semibold shadow-lg">
-              🎉 {ui.planName} — {ui.planPeriod}
+      {/* Two plan cards */}
+      <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto mb-16">
+
+        {/* Free — npm */}
+        <div className="relative rounded-2xl border border-[#1e1e2e] bg-[#111118] p-8 flex flex-col">
+          <div className="flex items-center gap-2 mb-6">
+            <div className="w-8 h-8 rounded-lg bg-[#E8955A15] border border-[#E8955A33] flex items-center justify-center">
+              <Package className="w-4 h-4 text-[#E8955A]" />
+            </div>
+            <span className="text-xs font-mono text-[#E8955A] uppercase tracking-widest">npm</span>
+          </div>
+
+          <div className="mb-6">
+            <div className="flex items-end gap-2 mb-1">
+              <span className="text-5xl font-black text-white">$0</span>
+              <span className="text-[#555] text-sm mb-2">/ {ui.freePeriod}</span>
+            </div>
+            <span className="inline-block px-2 py-0.5 rounded-full bg-[#22c55e15] border border-[#22c55e33] text-[#22c55e] text-xs font-mono">
+              {ui.freeTag}
             </span>
           </div>
 
-          <div className="text-center mb-8 pt-4">
-            <div className="flex items-end justify-center gap-2 mb-2">
-              <span className="text-7xl font-black text-white">{ui.planPrice}</span>
-              <span className="text-[#555] text-lg mb-3">/ {ui.planPeriod}</span>
-            </div>
-            <p className="text-[#888] text-sm">{ui.planDesc}</p>
+          <p className="text-[#666] text-sm mb-6 leading-relaxed">{ui.freeDesc}</p>
+
+          <div className="flex items-center gap-3 rounded-lg bg-[#0d0d14] border border-[#1e1e2e] px-4 py-3 mb-6">
+            <span className="text-[#E8955A] text-sm font-mono flex-shrink-0">$</span>
+            <code className="text-[#a8a8b8] text-xs font-mono flex-1 overflow-x-auto whitespace-nowrap scrollbar-none">
+              npm install -g @estevamsl/corecode
+            </code>
+            <CopyButton text="npm install -g @estevamsl/corecode" />
           </div>
 
           <a
-            href="https://github.com/estevam5s/CoreCode"
+            href="https://www.npmjs.com/package/@estevamsl/corecode"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[#E8955A] text-white font-bold text-base hover:bg-[#D4603A] transition-colors shadow-lg shadow-[#E8955A22] mb-8"
+            className="mt-auto flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-[#2a2a3a] text-[#888] font-semibold text-sm hover:text-white hover:border-[#444] transition-colors"
           >
-            <Terminal className="w-4 h-4" />
-            {ui.planCta}
+            <Zap className="w-4 h-4" />
+            {ui.freeCta}
           </a>
+        </div>
 
-          {/* Feature list */}
-          <p className="text-xs text-[#555] uppercase tracking-widest font-mono mb-4">{ui.whatsIncluded}</p>
-          <div className="grid sm:grid-cols-2 gap-2">
-            {features.map((f) => (
-              <div key={f.label} className="flex items-start gap-2.5">
-                <Check className="w-4 h-4 text-[#E8955A] flex-shrink-0 mt-0.5" />
-                <span className="text-[#888] text-sm">{f.label}</span>
-              </div>
-            ))}
+        {/* Curl — R$3 PIX */}
+        <div className="relative rounded-2xl border border-[#E8955A44] bg-[#111118] shadow-2xl shadow-[#E8955A11] p-8 flex flex-col">
+          {/* Popular badge */}
+          <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+            <span className="flex items-center gap-1.5 text-xs px-4 py-1 rounded-full bg-[#E8955A] text-white font-semibold shadow-lg">
+              <Lock className="w-3 h-3" />
+              {ui.curlBadge}
+            </span>
           </div>
+
+          <div className="flex items-center gap-2 mb-6 mt-2">
+            <div className="w-8 h-8 rounded-lg bg-[#E8955A15] border border-[#E8955A33] flex items-center justify-center">
+              <Terminal className="w-4 h-4 text-[#E8955A]" />
+            </div>
+            <span className="text-xs font-mono text-[#E8955A] uppercase tracking-widest">curl</span>
+          </div>
+
+          <div className="mb-6">
+            <div className="flex items-end gap-2 mb-1">
+              <span className="text-5xl font-black text-white">R$3</span>
+              <span className="text-[#555] text-sm mb-2">/ {ui.curlPeriod}</span>
+            </div>
+            <span className="inline-block px-2 py-0.5 rounded-full bg-[#E8955A15] border border-[#E8955A33] text-[#E8955A] text-xs font-mono">
+              PIX
+            </span>
+          </div>
+
+          <p className="text-[#666] text-sm mb-6 leading-relaxed">{ui.curlDesc}</p>
+
+          {/* Blurred command preview */}
+          <div className="flex items-center gap-3 rounded-lg bg-[#0d0d14] border border-[#E8955A22] px-4 py-3 mb-6">
+            <Lock className="w-4 h-4 text-[#E8955A] flex-shrink-0" />
+            <code className="text-[#a8a8b8] text-xs font-mono flex-1 blur-[4px] select-none whitespace-nowrap">
+              curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh
+            </code>
+          </div>
+
+          <button
+            onClick={() => setPaymentOpen(true)}
+            className="mt-auto flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[#E8955A] text-white font-bold text-sm hover:bg-[#D4603A] transition-colors shadow-lg shadow-[#E8955A22]"
+          >
+            <Lock className="w-4 h-4" />
+            {ui.curlCta}
+          </button>
+
+          <p className="text-center text-[#444] text-xs mt-3 font-mono">{ui.curlNote}</p>
         </div>
       </div>
 
-      {/* Install section */}
-      <div className="mb-16 rounded-xl border border-[#1e1e2e] bg-[#111118] overflow-hidden">
-        <div className="px-6 pt-6 pb-4 border-b border-[#1e1e2e]">
-          <h2 className="text-white font-bold text-lg mb-1">{ui.installTitle}</h2>
-          <p className="text-[#555] text-sm">{ui.installDesc}</p>
-        </div>
-        <div className="p-6 space-y-4">
-          <div>
-            <p className="text-xs text-[#555] font-mono uppercase tracking-widest mb-2">{ui.installTabNpm}</p>
-            <div className="flex items-center gap-3 rounded-lg bg-[#0d0d14] border border-[#1e1e2e] px-4 py-3">
-              <span className="text-[#E8955A] text-sm font-mono">$</span>
-              <code className="text-[#a8a8b8] text-sm font-mono flex-1">npm install -g @estevamsl/corecode</code>
-              <CopyButton text="npm install -g @estevamsl/corecode" />
+      {/* Feature list — shared */}
+      <div className="mb-16 rounded-xl border border-[#1e1e2e] bg-[#111118] p-8">
+        <p className="text-xs text-[#555] uppercase tracking-widest font-mono mb-6">{ui.whatsIncluded}</p>
+        <div className="grid sm:grid-cols-2 gap-2.5">
+          {features.map((f) => (
+            <div key={f} className="flex items-start gap-2.5">
+              <Check className="w-4 h-4 text-[#E8955A] flex-shrink-0 mt-0.5" />
+              <span className="text-[#888] text-sm">{f}</span>
             </div>
-          </div>
-          <div>
-            <p className="text-xs text-[#555] font-mono uppercase tracking-widest mb-2">{ui.installTabCurl}</p>
-            <div className="flex items-center gap-3 rounded-lg bg-[#0d0d14] border border-[#1e1e2e] px-4 py-3">
-              <span className="text-[#E8955A] text-sm font-mono">$</span>
-              <code className="text-[#a8a8b8] text-sm font-mono flex-1 truncate">curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh</code>
-              <CopyButton text="curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh" />
-            </div>
-          </div>
+          ))}
         </div>
       </div>
 
@@ -296,6 +344,8 @@ export function PricingPageContent() {
           ))}
         </div>
       </div>
+
+      <PaymentModal open={paymentOpen} onClose={() => setPaymentOpen(false)} />
     </div>
   );
 }
