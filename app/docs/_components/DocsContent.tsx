@@ -26,9 +26,9 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-function SubSection({ title, children }: { title: string; children: React.ReactNode }) {
+function SubSection({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <div className="mb-8">
+    <div id={id} className="mb-8 scroll-mt-24">
       <h3 className="text-lg font-semibold text-white mb-3">{title}</h3>
       {children}
     </div>
@@ -113,7 +113,7 @@ export function DocsContent() {
 
       {/* Getting Started */}
       <Section id="installation" title={d.sections.gettingStarted}>
-        <SubSection title={d.sections.installation}>
+        <SubSection id="doc-installation" title={d.sections.installation}>
           <p className="text-[#888] mb-4 leading-relaxed">{d.sections.installDesc}</p>
 
           <p className="text-[#666] text-sm font-semibold mb-2">{d.sections.installNpm}</p>
@@ -126,7 +126,7 @@ export function DocsContent() {
           <CodeBlock code={`corecode --version\n# CoreCode v0.1.9`} />
         </SubSection>
 
-        <SubSection title={d.sections.configuration}>
+        <SubSection id="doc-configuration" title={d.sections.configuration}>
           <p className="text-[#888] mb-4 leading-relaxed">
             {d.sections.configDesc} <InlineCode>.env</InlineCode> {d.sections.configDescEnd}
           </p>
@@ -148,7 +148,7 @@ CORECODE_MODEL=llama-3.3-70b-versatile`} lang=".env" />
           </p>
         </SubSection>
 
-        <SubSection title={d.sections.firstRun}>
+        <SubSection id="doc-first-run" title={d.sections.firstRun}>
           <p className="text-[#888] mb-4">
             {d.sections.firstRunDesc} <InlineCode>corecode</InlineCode> {d.sections.firstRunDescEnd}
           </p>
@@ -167,7 +167,7 @@ CORECODE_MODEL=llama-3.3-70b-versatile`} lang=".env" />
 > `} lang="shell" />
         </SubSection>
 
-        <SubSection title={d.sections.quickRef}>
+        <SubSection id="doc-quick-ref" title={d.sections.quickRef}>
           <div className="rounded-lg border border-[#1e1e2e] bg-[#111118] overflow-hidden">
             <CommandRow cmd="/help" desc={d.commands.help} />
             <CommandRow cmd="/model <name>" desc={d.commands.model} />
@@ -188,7 +188,7 @@ CORECODE_MODEL=llama-3.3-70b-versatile`} lang=".env" />
           {d.sections.providersDesc} <InlineCode>/provider &lt;name&gt;</InlineCode>. {d.sections.providersDescEnd}
         </p>
 
-        <SubSection title={d.sections.groqTitle}>
+        <SubSection id="doc-groq" title={d.sections.groqTitle}>
           <p className="text-[#888] mb-3">{d.sections.groqDesc}</p>
           <CodeBlock code={`GROQ_API_KEY=gsk_your_key_here
 
@@ -204,7 +204,7 @@ corecode --provider groq --model llama-3.3-70b-versatile`} />
           </p>
         </SubSection>
 
-        <SubSection title={d.sections.openaiTitle}>
+        <SubSection id="doc-openai" title={d.sections.openaiTitle}>
           <CodeBlock code={`OPENAI_API_KEY=sk-proj-your_key_here
 
 # Optional: custom base URL for OpenAI-compatible APIs
@@ -216,21 +216,21 @@ OPENAI_BASE_URL=https://api.openai.com/v1`} />
           </p>
         </SubSection>
 
-        <SubSection title={d.sections.geminiTitle}>
+        <SubSection id="doc-gemini" title={d.sections.geminiTitle}>
           <p className="text-[#888] mb-3">{d.sections.geminiDesc}</p>
           <CodeBlock code={`GEMINI_API_KEY=AIza_your_key_here
 
 corecode --provider gemini --model gemini-2.0-flash`} />
         </SubSection>
 
-        <SubSection title={d.sections.anthropicTitle}>
+        <SubSection id="doc-anthropic" title={d.sections.anthropicTitle}>
           <p className="text-[#888] mb-3">{d.sections.anthropicDesc}</p>
           <CodeBlock code={`ANTHROPIC_API_KEY=sk-ant-your_key_here
 
 corecode --provider anthropic --model claude-sonnet-4-6`} />
         </SubSection>
 
-        <SubSection title={d.sections.ollamaTitle}>
+        <SubSection id="doc-ollama" title={d.sections.ollamaTitle}>
           <p className="text-[#888] mb-3">{d.sections.ollamaDesc}</p>
           <CodeBlock code={`# Install Ollama and pull a model
 ollama pull llama3.2
@@ -240,7 +240,7 @@ ollama pull qwen2.5-coder:7b
 corecode --provider ollama --model llama3.2`} />
         </SubSection>
 
-        <SubSection title={d.sections.openaiCompatTitle}>
+        <SubSection id="doc-compatible" title={d.sections.openaiCompatTitle}>
           <p className="text-[#888] mb-3">{d.sections.openaiCompatDesc}</p>
           <CodeBlock code={`OPENAI_BASE_URL=https://openrouter.ai/api/v1
 OPENAI_API_KEY=your_openrouter_key
@@ -270,7 +270,7 @@ corecode --provider openai-compatible --model meta-llama/llama-3-70b`} />
       <Section id="code-agent" title={d.sections.codeAgent}>
         <p className="text-[#888] mb-6 leading-relaxed">{d.sections.codeAgentDesc}</p>
 
-        <SubSection title={d.sections.readingFiles}>
+        <SubSection id="doc-file-reading" title={d.sections.readingFiles}>
           <p className="text-[#888] mb-3">
             {d.sections.readingFilesDesc} <InlineCode>@</InlineCode> {d.sections.readingFilesDescEnd}
           </p>
@@ -281,7 +281,7 @@ corecode --provider openai-compatible --model meta-llama/llama-3-70b`} />
 > @src/**/*.ts find all TODO comments`} lang="shell" />
         </SubSection>
 
-        <SubSection title={d.sections.applyingDiffs}>
+        <SubSection id="doc-diff-apply" title={d.sections.applyingDiffs}>
           <p className="text-[#888] mb-3">
             {d.sections.applyingDiffsDesc} <InlineCode>// FILE: path/to/file</InlineCode>. {d.sections.applyingDiffsDescEnd}
           </p>
@@ -302,7 +302,7 @@ Apply this diff? [y/N] y
  ● Written: src/auth.ts`} />
         </SubSection>
 
-        <SubSection title={d.sections.bashTool}>
+        <SubSection id="doc-bash-tool" title={d.sections.bashTool}>
           <p className="text-[#888] mb-3">
             {d.sections.bashToolDesc} <InlineCode>!</InlineCode> {d.sections.bashToolDescEnd}
           </p>
@@ -318,7 +318,7 @@ Apply this diff? [y/N] y
 
       {/* Tools */}
       <Section id="tools" title={d.sections.tools}>
-        <SubSection title={lang === "pt" ? "Ferramenta de Arquivo" : "File Tool"}>
+        <SubSection id="doc-file-tool" title={lang === "pt" ? "Ferramenta de Arquivo" : "File Tool"}>
           <p className="text-[#888] mb-3">
             {lang === "pt"
               ? "Leia arquivos e injete-os no contexto da IA. Suporta padrões glob e limita o tamanho do arquivo a 100KB."
@@ -331,7 +331,7 @@ Apply this diff? [y/N] y
 > Read the contents of src/config.ts and explain the options`} />
         </SubSection>
 
-        <SubSection title={d.sections.webSearch}>
+        <SubSection id="doc-web-search" title={d.sections.webSearch}>
           <p className="text-[#888] mb-3">{d.sections.webSearchDesc}</p>
           <CodeBlock code={`> /search TypeScript 5.5 new features
 
@@ -350,7 +350,7 @@ Apply this diff? [y/N] y
       <Section id="advanced" title={d.sections.advanced}>
         <p className="text-[#888] mb-6 leading-relaxed">{d.sections.advancedDesc}</p>
 
-        <SubSection title={d.sections.sessionMgmt}>
+        <SubSection id="doc-session-mgmt" title={d.sections.sessionMgmt}>
           <p className="text-[#888] mb-3">{d.sections.sessionMgmtDesc}</p>
           <CodeBlock code={`# Save the current conversation
 /save my-session.md
@@ -365,13 +365,13 @@ Apply this diff? [y/N] y
 /copy`} />
         </SubSection>
 
-        <SubSection title={d.sections.exportImport}>
+        <SubSection id="doc-export" title={d.sections.exportImport}>
           <p className="text-[#888] mb-3">{d.sections.exportImportDesc}</p>
           <CodeBlock code={`/export session-2026-04-06.md
 # Saved to: session-2026-04-06.md`} />
         </SubSection>
 
-        <SubSection title={d.sections.customModels}>
+        <SubSection id="doc-custom-models" title={d.sections.customModels}>
           <p className="text-[#888] mb-3">{d.sections.customModelsDesc}</p>
           <CodeBlock code={`# Register a custom fine-tuned model
 /add openai ft:gpt-4o-2024-08-06:my-org:my-model:abc123
@@ -380,7 +380,7 @@ Apply this diff? [y/N] y
 /model ft:gpt-4o-2024-08-06:my-org:my-model:abc123`} />
         </SubSection>
 
-        <SubSection title={d.sections.runtimeKeys}>
+        <SubSection id="doc-runtime-keys" title={d.sections.runtimeKeys}>
           <p className="text-[#888] mb-3">{d.sections.runtimeKeysDesc}</p>
           <CodeBlock code={`# Set a key without editing .env
 /key groq gsk_your_new_key
