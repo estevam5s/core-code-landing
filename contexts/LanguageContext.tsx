@@ -1,20 +1,18 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { translations, type Lang } from "@/lib/i18n";
-
-type T = (typeof translations)[Lang];
+import { translations, type Lang, type Translations } from "@/lib/i18n";
 
 interface LanguageContextValue {
   lang: Lang;
   setLang: (lang: Lang) => void;
-  t: T;
+  t: Translations;
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
   lang: "pt",
   setLang: () => {},
-  t: translations.pt as T,
+  t: translations.pt as unknown as Translations,
 });
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -31,7 +29,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <LanguageContext.Provider value={{ lang, setLang, t: translations[lang] as T }}>
+    <LanguageContext.Provider value={{ lang, setLang, t: translations[lang] as unknown as Translations }}>
       {children}
     </LanguageContext.Provider>
   );

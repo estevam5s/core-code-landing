@@ -1,4 +1,7 @@
+"use client";
+
 import { CopyButton } from "@/components/CopyButton";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 function CodeBlock({ code, lang = "bash" }: { code: string; lang?: string }) {
   return (
@@ -16,7 +19,7 @@ function CodeBlock({ code, lang = "bash" }: { code: string; lang?: string }) {
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="mb-12 scroll-mt-20">
+    <section id={id} className="mb-14 scroll-mt-20">
       <h2 className="text-2xl font-bold text-white mb-4 pb-3 border-b border-[#1e1e2e]">{title}</h2>
       {children}
     </section>
@@ -25,7 +28,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 function SubSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="mb-6">
+    <div className="mb-8">
       <h3 className="text-lg font-semibold text-white mb-3">{title}</h3>
       {children}
     </div>
@@ -42,48 +45,90 @@ function InlineCode({ children }: { children: React.ReactNode }) {
 
 function CommandRow({ cmd, desc }: { cmd: string; desc: string }) {
   return (
-    <div className="flex items-start gap-4 py-2 border-b border-[#1e1e2e] last:border-0">
-      <code className="text-[#E8955A] font-mono text-sm whitespace-nowrap min-w-48">{cmd}</code>
+    <div className="flex items-start gap-4 py-2.5 border-b border-[#1e1e2e] last:border-0">
+      <code className="text-[#E8955A] font-mono text-sm whitespace-nowrap min-w-52">{cmd}</code>
       <span className="text-[#888] text-sm">{desc}</span>
     </div>
   );
 }
 
+function EnvRow({ envKey, desc }: { envKey: string; desc: string }) {
+  return (
+    <div className="flex items-start gap-4 px-4 py-3 border-b border-[#1e1e2e] last:border-0">
+      <code className="text-[#E8955A] font-mono text-xs whitespace-nowrap min-w-52">{envKey}</code>
+      <span className="text-[#888] text-sm">{desc}</span>
+    </div>
+  );
+}
+
+const COMMANDS_DATA = [
+  { cmd: "/model", usage: "/model  |  /model <name>  |  /model list  |  /model list --all", key: "model" },
+  { cmd: "/provider", usage: "/provider  |  /provider <name>  |  /provider list", key: "provider" },
+  { cmd: "/add", usage: "/add <provider> <model>", key: "add" },
+  { cmd: "/system", usage: "/system <prompt>  |  /system show", key: "system" },
+  { cmd: "/history", usage: "/history  |  /history full", key: "history" },
+  { cmd: "/clear", usage: "/clear", key: "clear" },
+  { cmd: "/reset", usage: "/reset", key: "reset" },
+  { cmd: "/compact", usage: "/compact", key: "compact" },
+  { cmd: "/retry", usage: "/retry", key: "retry" },
+  { cmd: "/copy", usage: "/copy", key: "copy" },
+  { cmd: "/status", usage: "/status", key: "status" },
+  { cmd: "/env", usage: "/env", key: "env" },
+  { cmd: "/version", usage: "/version  |  -v", key: "version" },
+  { cmd: "/tools", usage: "/tools", key: "tools" },
+  { cmd: "/save", usage: "/save [filename]", key: "save" },
+  { cmd: "/export", usage: "/export [filename]", key: "export" },
+  { cmd: "/key", usage: "/key <provider> <api-key>", key: "key" },
+  { cmd: "/help", usage: "/help", key: "help" },
+  { cmd: "/exit", usage: "/exit  |  /quit", key: "exit" },
+  { cmd: "/search", usage: "/search <query>", key: "search" },
+] as const;
+
+const ENV_VARS = [
+  { key: "GROQ_API_KEY", descPt: "Chave da API Groq em console.groq.com", descEn: "Groq API key from console.groq.com" },
+  { key: "OPENAI_API_KEY", descPt: "Chave da API OpenAI em platform.openai.com", descEn: "OpenAI API key from platform.openai.com" },
+  { key: "OPENAI_BASE_URL", descPt: "URL base customizada para APIs compatíveis com OpenAI", descEn: "Custom base URL for OpenAI-compatible APIs" },
+  { key: "ANTHROPIC_API_KEY", descPt: "Chave da API Anthropic em console.anthropic.com", descEn: "Anthropic API key from console.anthropic.com" },
+  { key: "GEMINI_API_KEY", descPt: "Chave da API Google Gemini em aistudio.google.com", descEn: "Google Gemini API key from aistudio.google.com" },
+  { key: "OLLAMA_BASE_URL", descPt: "URL base do Ollama (padrão: http://localhost:11434)", descEn: "Ollama base URL (default: http://localhost:11434)" },
+  { key: "CORECODE_DEFAULT_PROVIDER", descPt: "Provedor padrão (groq, openai, gemini, anthropic, ollama, mock)", descEn: "Default provider (groq, openai, gemini, anthropic, ollama, mock)" },
+  { key: "CORECODE_MODEL", descPt: "Modelo padrão para o provedor selecionado", descEn: "Default model name for the selected provider" },
+  { key: "CORECODE_SYSTEM", descPt: "System prompt padrão (opcional)", descEn: "Default system prompt (optional)" },
+];
+
 export function DocsContent() {
+  const { t, lang } = useLanguage();
+  const d = t.docs;
+
   return (
     <main className="flex-1 min-w-0 max-w-3xl">
       {/* Page title */}
-      <div className="mb-10">
+      <div className="mb-12">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E8955A33] bg-[#E8955A0a] text-xs text-[#E8955A] mb-4">
-          Documentation
+          {d.badge}
         </div>
-        <h1 className="text-4xl font-bold text-white mb-3">CoreCode Docs</h1>
-        <p className="text-[#888] text-lg">
-          Complete reference for the CoreCode AI CLI. Learn everything from installation to advanced agent usage.
-        </p>
+        <h1 className="text-4xl font-bold text-white mb-3">{d.title}</h1>
+        <p className="text-[#888] text-lg">{d.subtitle}</p>
       </div>
 
       {/* Getting Started */}
-      <Section id="installation" title="Getting Started">
-        <SubSection title="Installation">
-          <p className="text-[#888] mb-4 leading-relaxed">
-            Install CoreCode globally with npm or use it without installation via npx.
-            Node.js 20 or higher is required.
-          </p>
-          <CodeBlock code={`# Install globally (recommended)
-curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh
+      <Section id="installation" title={d.sections.gettingStarted}>
+        <SubSection title={d.sections.installation}>
+          <p className="text-[#888] mb-4 leading-relaxed">{d.sections.installDesc}</p>
 
-# Or via npm
-npm install -g @corecode/cli
+          <p className="text-[#666] text-sm font-semibold mb-2">{d.sections.installNpm}</p>
+          <CodeBlock code={`npm install -g @estevamsl/corecode`} />
 
-# Or zero-install with npx
-npx @corecode/cli`} />
+          <p className="text-[#666] text-sm font-semibold mb-2 mt-4">{d.sections.installCurl}</p>
+          <CodeBlock code={`curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh`} />
+
+          <p className="text-[#666] text-sm font-semibold mb-2 mt-4">{d.sections.installVerify}</p>
+          <CodeBlock code={`corecode --version\n# CoreCode v0.1.9`} />
         </SubSection>
 
-        <SubSection title="Configuration">
+        <SubSection title={d.sections.configuration}>
           <p className="text-[#888] mb-4 leading-relaxed">
-            CoreCode reads API keys from environment variables or a <InlineCode>.env</InlineCode> file in your working directory.
-            Create a <InlineCode>.env</InlineCode> file with the keys for the providers you want to use:
+            {d.sections.configDesc} <InlineCode>.env</InlineCode> {d.sections.configDescEnd}
           </p>
           <CodeBlock code={`# .env file
 GROQ_API_KEY=gsk_...
@@ -92,76 +137,101 @@ ANTHROPIC_API_KEY=sk-ant-...
 GEMINI_API_KEY=AIza...
 
 # Optional: default provider and model
-CORECODE_PROVIDER=groq
+CORECODE_DEFAULT_PROVIDER=groq
 CORECODE_MODEL=llama-3.3-70b-versatile`} lang=".env" />
           <p className="text-[#888] text-sm mt-2">
-            Get a free Groq API key at <a href="https://console.groq.com" className="text-[#E8955A] hover:underline" target="_blank" rel="noopener noreferrer">console.groq.com</a>. No credit card required.
+            {d.sections.configFree}{" "}
+            <a href="https://console.groq.com" className="text-[#E8955A] hover:underline" target="_blank" rel="noopener noreferrer">
+              console.groq.com
+            </a>{" "}
+            — {d.sections.configFreeEnd}
           </p>
         </SubSection>
 
-        <SubSection title="First Run">
-          <p className="text-[#888] mb-4">Run <InlineCode>corecode</InlineCode> in your terminal to start the interactive REPL:</p>
+        <SubSection title={d.sections.firstRun}>
+          <p className="text-[#888] mb-4">
+            {d.sections.firstRunDesc} <InlineCode>corecode</InlineCode> {d.sections.firstRunDescEnd}
+          </p>
           <CodeBlock code={`$ corecode
 
  + Any model. Every tool. Zero limits. +
 
-┌──────────────────────────────────────┐
-│  Provider  Groq                      │
-│  Model     llama-3.3-70b-versatile   │
-│  Endpoint  https://api.groq.com      │
-└──────────────────────────────────────┘
+┌────────────────────────────────────────────────┐
+│  Provider    Groq                              │
+│  Model       llama-3.3-70b-versatile          │
+│  Endpoint    https://api.groq.com/openai/v1   │
+└────────────────────────────────────────────────┘
 
  ● cloud   Ready — type /help
 
 > `} lang="shell" />
         </SubSection>
 
-        <SubSection title="Quick Reference">
+        <SubSection title={d.sections.quickRef}>
           <div className="rounded-lg border border-[#1e1e2e] bg-[#111118] overflow-hidden">
-            <CommandRow cmd="/help" desc="Show all available commands" />
-            <CommandRow cmd="/model <name>" desc="Switch to a different AI model" />
-            <CommandRow cmd="/provider <name>" desc="Switch provider (groq, openai, gemini, anthropic, ollama)" />
-            <CommandRow cmd="/status" desc="Show current provider, model, and history count" />
-            <CommandRow cmd="/clear" desc="Clear conversation history" />
-            <CommandRow cmd="/exit" desc="Exit CoreCode" />
-            <CommandRow cmd="!<cmd>" desc="Execute a shell command (with confirmation)" />
-            <CommandRow cmd="/search <query>" desc="Search the web via DuckDuckGo" />
-            <CommandRow cmd="@<file>" desc="Read a file and add to context" />
+            <CommandRow cmd="/help" desc={d.commands.help} />
+            <CommandRow cmd="/model <name>" desc={d.commands.model} />
+            <CommandRow cmd="/provider <name>" desc={d.commands.provider} />
+            <CommandRow cmd="/status" desc={d.commands.status} />
+            <CommandRow cmd="/clear" desc={d.commands.clear} />
+            <CommandRow cmd="/exit" desc={d.commands.exit} />
+            <CommandRow cmd="!<cmd>" desc={lang === "pt" ? "Executa um comando shell (com confirmação)" : "Execute a shell command (with confirmation)"} />
+            <CommandRow cmd="/search <query>" desc={d.commands.search} />
+            <CommandRow cmd="@<file>" desc={lang === "pt" ? "Lê um arquivo e adiciona ao contexto" : "Read a file and add to context"} />
           </div>
         </SubSection>
       </Section>
 
       {/* Providers */}
-      <Section id="providers" title="Providers">
+      <Section id="providers" title={d.sections.providers}>
         <p className="text-[#888] mb-6 leading-relaxed">
-          CoreCode supports multiple AI providers. Switch between them at any time with <InlineCode>/provider &lt;name&gt;</InlineCode>.
-          Your conversation history is preserved across switches.
+          {d.sections.providersDesc} <InlineCode>/provider &lt;name&gt;</InlineCode>. {d.sections.providersDescEnd}
         </p>
 
-        <SubSection title="Groq (Recommended for free usage)">
-          <p className="text-[#888] mb-3">
-            Groq offers the fastest inference available — up to 800 tokens/sec on llama-3.3-70b.
-            Free tier with generous rate limits. No credit card required.
-          </p>
+        <SubSection title={d.sections.groqTitle}>
+          <p className="text-[#888] mb-3">{d.sections.groqDesc}</p>
           <CodeBlock code={`GROQ_API_KEY=gsk_your_key_here
 
 # Start with Groq
 corecode --provider groq --model llama-3.3-70b-versatile`} />
-          <p className="text-[#888] text-sm">Available models: <InlineCode>llama-3.3-70b-versatile</InlineCode>, <InlineCode>llama-3.1-8b-instant</InlineCode>, <InlineCode>mixtral-8x7b-32768</InlineCode>, <InlineCode>gemma2-9b-it</InlineCode></p>
+          <p className="text-[#888] text-sm">
+            {lang === "pt" ? "Modelos disponíveis" : "Available models"}:{" "}
+            <InlineCode>llama-3.3-70b-versatile</InlineCode>,{" "}
+            <InlineCode>llama-3.1-8b-instant</InlineCode>,{" "}
+            <InlineCode>mixtral-8x7b-32768</InlineCode>,{" "}
+            <InlineCode>gemma2-9b-it</InlineCode>,{" "}
+            <InlineCode>deepseek-r1-distill-llama-70b</InlineCode>
+          </p>
         </SubSection>
 
-        <SubSection title="OpenAI">
+        <SubSection title={d.sections.openaiTitle}>
           <CodeBlock code={`OPENAI_API_KEY=sk-proj-your_key_here
 
 # Optional: custom base URL for OpenAI-compatible APIs
 OPENAI_BASE_URL=https://api.openai.com/v1`} />
-          <p className="text-[#888] text-sm">Available models: <InlineCode>gpt-4o</InlineCode>, <InlineCode>gpt-4o-mini</InlineCode>, <InlineCode>o3-mini</InlineCode>, <InlineCode>gpt-4-turbo</InlineCode></p>
+          <p className="text-[#888] text-sm">
+            {lang === "pt" ? "Modelos disponíveis" : "Available models"}:{" "}
+            <InlineCode>gpt-4o</InlineCode>, <InlineCode>gpt-4o-mini</InlineCode>,{" "}
+            <InlineCode>o1</InlineCode>, <InlineCode>o3-mini</InlineCode>, <InlineCode>gpt-4-turbo</InlineCode>
+          </p>
         </SubSection>
 
-        <SubSection title="Ollama (100% local)">
-          <p className="text-[#888] mb-3">
-            Run models completely locally. Install Ollama from <a href="https://ollama.ai" className="text-[#E8955A] hover:underline" target="_blank" rel="noopener noreferrer">ollama.ai</a>, pull a model, and connect.
-          </p>
+        <SubSection title={d.sections.geminiTitle}>
+          <p className="text-[#888] mb-3">{d.sections.geminiDesc}</p>
+          <CodeBlock code={`GEMINI_API_KEY=AIza_your_key_here
+
+corecode --provider gemini --model gemini-2.0-flash`} />
+        </SubSection>
+
+        <SubSection title={d.sections.anthropicTitle}>
+          <p className="text-[#888] mb-3">{d.sections.anthropicDesc}</p>
+          <CodeBlock code={`ANTHROPIC_API_KEY=sk-ant-your_key_here
+
+corecode --provider anthropic --model claude-sonnet-4-6`} />
+        </SubSection>
+
+        <SubSection title={d.sections.ollamaTitle}>
+          <p className="text-[#888] mb-3">{d.sections.ollamaDesc}</p>
           <CodeBlock code={`# Install Ollama and pull a model
 ollama pull llama3.2
 ollama pull qwen2.5-coder:7b
@@ -169,44 +239,40 @@ ollama pull qwen2.5-coder:7b
 # No API key needed — CoreCode connects to localhost:11434
 corecode --provider ollama --model llama3.2`} />
         </SubSection>
+
+        <SubSection title={d.sections.openaiCompatTitle}>
+          <p className="text-[#888] mb-3">{d.sections.openaiCompatDesc}</p>
+          <CodeBlock code={`OPENAI_BASE_URL=https://openrouter.ai/api/v1
+OPENAI_API_KEY=your_openrouter_key
+
+corecode --provider openai-compatible --model meta-llama/llama-3-70b`} />
+        </SubSection>
       </Section>
 
       {/* Commands */}
-      <Section id="commands" title="Commands Reference">
-        <p className="text-[#888] mb-6">All slash commands available in the CoreCode REPL:</p>
+      <Section id="commands" title={d.sections.commands}>
+        <p className="text-[#888] mb-6">{d.sections.commandsDesc}</p>
 
-        <div className="space-y-6">
-          {[
-            { cmd: "/model", usage: "/model  |  /model <name>  |  /model list  |  /model list --all", desc: "Show or change the active model. Use --all to fetch the full model list from the API." },
-            { cmd: "/provider", usage: "/provider  |  /provider <name>  |  /provider list", desc: "Show or change the active provider. Available: groq, openai, gemini, anthropic, ollama, openai-compatible, mock." },
-            { cmd: "/add", usage: "/add <provider> <model>", desc: "Register a custom model for a provider. Useful for fine-tuned models or custom deployments." },
-            { cmd: "/system", usage: "/system <prompt>  |  /system show", desc: "Set a custom system prompt that applies to all subsequent messages in the session." },
-            { cmd: "/history", usage: "/history", desc: "Show the conversation history (last 40 messages). Truncated at 120 chars per message." },
-            { cmd: "/clear", usage: "/clear", desc: "Clear the conversation history. The AI starts fresh after this command." },
-            { cmd: "/status", usage: "/status", desc: "Display the current provider, model, history count, and system prompt." },
-            { cmd: "/help", usage: "/help", desc: "Show the help menu with all available commands and providers." },
-          ].map((item) => (
+        <div className="space-y-4">
+          {COMMANDS_DATA.map((item) => (
             <div key={item.cmd} className="border border-[#1e1e2e] rounded-lg p-4 bg-[#111118]">
               <div className="flex items-center gap-3 mb-2">
                 <code className="text-[#E8955A] font-mono font-bold">{item.cmd}</code>
               </div>
               <code className="text-xs text-[#555] font-mono block mb-2">{item.usage}</code>
-              <p className="text-[#888] text-sm">{item.desc}</p>
+              <p className="text-[#888] text-sm">{(d.commands as Record<string, string>)[item.key]}</p>
             </div>
           ))}
         </div>
       </Section>
 
       {/* Code Agent */}
-      <Section id="code-agent" title="Code Agent">
-        <p className="text-[#888] mb-6 leading-relaxed">
-          The CoreCode code agent can read your project files, understand context, propose code changes as diffs,
-          and apply them with your approval.
-        </p>
+      <Section id="code-agent" title={d.sections.codeAgent}>
+        <p className="text-[#888] mb-6 leading-relaxed">{d.sections.codeAgentDesc}</p>
 
-        <SubSection title="Reading files">
+        <SubSection title={d.sections.readingFiles}>
           <p className="text-[#888] mb-3">
-            Prefix a filename with <InlineCode>@</InlineCode> to read it into context, or mention a file naturally and CoreCode will detect it:
+            {d.sections.readingFilesDesc} <InlineCode>@</InlineCode> {d.sections.readingFilesDescEnd}
           </p>
           <CodeBlock code={`> @src/index.ts explain what this file does
 
@@ -215,10 +281,9 @@ corecode --provider ollama --model llama3.2`} />
 > @src/**/*.ts find all TODO comments`} lang="shell" />
         </SubSection>
 
-        <SubSection title="Applying diffs">
+        <SubSection title={d.sections.applyingDiffs}>
           <p className="text-[#888] mb-3">
-            When the AI proposes code changes, it marks them with <InlineCode>// FILE: path/to/file</InlineCode>.
-            CoreCode shows you a colorized diff and asks for confirmation before writing:
+            {d.sections.applyingDiffsDesc} <InlineCode>// FILE: path/to/file</InlineCode>. {d.sections.applyingDiffsDescEnd}
           </p>
           <CodeBlock code={`> refactor the auth function in src/auth.ts to use async/await
 
@@ -237,10 +302,9 @@ Apply this diff? [y/N] y
  ● Written: src/auth.ts`} />
         </SubSection>
 
-        <SubSection title="Bash tool">
+        <SubSection title={d.sections.bashTool}>
           <p className="text-[#888] mb-3">
-            Prefix a command with <InlineCode>!</InlineCode> to execute it in the terminal.
-            CoreCode always asks for confirmation before running:
+            {d.sections.bashToolDesc} <InlineCode>!</InlineCode> {d.sections.bashToolDescEnd}
           </p>
           <CodeBlock code={`> !npm test
  ● Execute: npm test ? [y/N] y
@@ -253,9 +317,13 @@ Apply this diff? [y/N] y
       </Section>
 
       {/* Tools */}
-      <Section id="tools" title="Tools">
-        <SubSection title="File Tool">
-          <p className="text-[#888] mb-3">Read files and inject them into the AI context. Supports glob patterns and limits file size to 100KB.</p>
+      <Section id="tools" title={d.sections.tools}>
+        <SubSection title={lang === "pt" ? "Ferramenta de Arquivo" : "File Tool"}>
+          <p className="text-[#888] mb-3">
+            {lang === "pt"
+              ? "Leia arquivos e injete-os no contexto da IA. Suporta padrões glob e limita o tamanho do arquivo a 100KB."
+              : "Read files and inject them into the AI context. Supports glob patterns and limits file size to 100KB."}
+          </p>
           <CodeBlock code={`> @src/components/Button.tsx
 
 > @src/**/*.test.ts  # reads all test files
@@ -263,10 +331,8 @@ Apply this diff? [y/N] y
 > Read the contents of src/config.ts and explain the options`} />
         </SubSection>
 
-        <SubSection title="Web Search">
-          <p className="text-[#888] mb-3">
-            Search the web using DuckDuckGo. Results (top 3) are injected into the conversation context.
-          </p>
+        <SubSection title={d.sections.webSearch}>
+          <p className="text-[#888] mb-3">{d.sections.webSearchDesc}</p>
           <CodeBlock code={`> /search TypeScript 5.5 new features
 
  ● Searching: "TypeScript 5.5 new features"...
@@ -280,23 +346,59 @@ Apply this diff? [y/N] y
         </SubSection>
       </Section>
 
-      {/* Config reference */}
-      <Section id="configuration" title="Configuration (.env Reference)">
+      {/* Advanced */}
+      <Section id="advanced" title={d.sections.advanced}>
+        <p className="text-[#888] mb-6 leading-relaxed">{d.sections.advancedDesc}</p>
+
+        <SubSection title={d.sections.sessionMgmt}>
+          <p className="text-[#888] mb-3">{d.sections.sessionMgmtDesc}</p>
+          <CodeBlock code={`# Save the current conversation
+/save my-session.md
+
+# Compact long history into a summary
+/compact
+
+# Retry the last message
+/retry
+
+# Copy last AI response to clipboard
+/copy`} />
+        </SubSection>
+
+        <SubSection title={d.sections.exportImport}>
+          <p className="text-[#888] mb-3">{d.sections.exportImportDesc}</p>
+          <CodeBlock code={`/export session-2026-04-06.md
+# Saved to: session-2026-04-06.md`} />
+        </SubSection>
+
+        <SubSection title={d.sections.customModels}>
+          <p className="text-[#888] mb-3">{d.sections.customModelsDesc}</p>
+          <CodeBlock code={`# Register a custom fine-tuned model
+/add openai ft:gpt-4o-2024-08-06:my-org:my-model:abc123
+
+# Now use it
+/model ft:gpt-4o-2024-08-06:my-org:my-model:abc123`} />
+        </SubSection>
+
+        <SubSection title={d.sections.runtimeKeys}>
+          <p className="text-[#888] mb-3">{d.sections.runtimeKeysDesc}</p>
+          <CodeBlock code={`# Set a key without editing .env
+/key groq gsk_your_new_key
+
+# Switch provider using the new key
+/provider groq`} />
+        </SubSection>
+      </Section>
+
+      {/* Configuration */}
+      <Section id="configuration" title={d.sections.configSection}>
         <div className="rounded-lg border border-[#1e1e2e] bg-[#0d0d14] overflow-hidden">
-          {[
-            { key: "GROQ_API_KEY", desc: "Groq API key from console.groq.com" },
-            { key: "OPENAI_API_KEY", desc: "OpenAI API key from platform.openai.com" },
-            { key: "OPENAI_BASE_URL", desc: "Custom base URL for OpenAI-compatible APIs" },
-            { key: "ANTHROPIC_API_KEY", desc: "Anthropic API key from console.anthropic.com" },
-            { key: "GEMINI_API_KEY", desc: "Google Gemini API key from aistudio.google.com" },
-            { key: "CORECODE_PROVIDER", desc: "Default provider (groq, openai, gemini, anthropic, ollama, mock)" },
-            { key: "CORECODE_MODEL", desc: "Default model name for the selected provider" },
-            { key: "CORECODE_SYSTEM", desc: "Default system prompt (optional)" },
-          ].map((item) => (
-            <div key={item.key} className="flex items-start gap-4 px-4 py-3 border-b border-[#1e1e2e] last:border-0">
-              <code className="text-[#E8955A] font-mono text-xs whitespace-nowrap min-w-52">{item.key}</code>
-              <span className="text-[#888] text-sm">{item.desc}</span>
-            </div>
+          {ENV_VARS.map((item) => (
+            <EnvRow
+              key={item.key}
+              envKey={item.key}
+              desc={lang === "pt" ? item.descPt : item.descEn}
+            />
           ))}
         </div>
       </Section>
