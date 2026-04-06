@@ -1,9 +1,18 @@
-import { CopyButton } from "@/components/CopyButton";
-import { ArrowRight, GitBranch } from "lucide-react";
+"use client";
 
-const INSTALL_CMD = "curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh";
+import { useState } from "react";
+import { CopyButton } from "@/components/CopyButton";
+import { ArrowRight, GitBranch, Package } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
+
+const CURL_CMD = "curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh";
+const NPM_CMD = "npm install -g @estevamsl/corecode";
 
 export function CtaSection() {
+  const { t } = useLanguage();
+  const [installTab, setInstallTab] = useState<"npm" | "curl">("npm");
+  const cmd = installTab === "curl" ? CURL_CMD : NPM_CMD;
+
   return (
     <section className="py-28 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Background */}
@@ -14,26 +23,52 @@ export function CtaSection() {
       <div className="max-w-4xl mx-auto text-center relative z-10">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E8955A33] bg-[#E8955A08] text-xs text-[#E8955A] mb-8 font-mono">
           <span className="w-1.5 h-1.5 rounded-full bg-[#E8955A] animate-pulse" />
-          Ready to ship
+          {t.cta.badge}
         </div>
 
         <h2 className="text-5xl sm:text-6xl font-bold text-white mb-6 tracking-tight leading-tight">
-          Build faster with<br />
-          <span className="gradient-text">any AI, right now.</span>
+          {t.cta.heading1}<br />
+          <span className="gradient-text">{t.cta.heading2}</span>
         </h2>
 
-        <p className="text-[#666] text-lg mb-12 max-w-xl mx-auto leading-relaxed">
-          One command gets you running. Groq is free, no credit card needed.
-          Start shipping code with AI in your terminal today.
+        <p className="text-[#666] text-lg mb-10 max-w-xl mx-auto leading-relaxed">
+          {t.cta.subheading}
         </p>
+
+        {/* Install tab switcher */}
+        <div className="flex items-center justify-center gap-1 mb-4">
+          <div className="flex items-center gap-1 rounded-lg border border-[#1e1e2e] bg-[#0d0d14] p-0.5">
+            <button
+              onClick={() => setInstallTab("npm")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono transition-all ${
+                installTab === "npm"
+                  ? "bg-[#E8955A] text-white"
+                  : "text-[#555] hover:text-[#888]"
+              }`}
+            >
+              <Package className="w-3 h-3" />
+              npm
+            </button>
+            <button
+              onClick={() => setInstallTab("curl")}
+              className={`px-3 py-1.5 rounded-md text-xs font-mono transition-all ${
+                installTab === "curl"
+                  ? "bg-[#E8955A] text-white"
+                  : "text-[#555] hover:text-[#888]"
+              }`}
+            >
+              curl
+            </button>
+          </div>
+        </div>
 
         {/* Install box */}
         <div className="flex items-center gap-3 rounded-xl border border-[#E8955A33] bg-[#0d0d14] px-5 py-4 max-w-xl mx-auto mb-8 glow-orange">
           <span className="text-[#E8955A] font-mono">$</span>
           <code className="text-[#a8a8b8] text-sm font-mono flex-1 text-left overflow-x-auto whitespace-nowrap">
-            {INSTALL_CMD}
+            {cmd}
           </code>
-          <CopyButton text={INSTALL_CMD} />
+          <CopyButton text={cmd} />
         </div>
 
         {/* Buttons */}
@@ -44,7 +79,7 @@ export function CtaSection() {
             rel="noopener noreferrer"
             className="group flex items-center gap-2 px-8 py-3.5 rounded-xl bg-[#E8955A] text-white font-semibold hover:bg-[#D4603A] transition-all text-sm shadow-lg shadow-[#E8955A33]"
           >
-            Get Started Free
+            {t.cta.getStarted}
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </a>
           <a
@@ -54,14 +89,12 @@ export function CtaSection() {
             className="flex items-center gap-2 px-8 py-3.5 rounded-xl border border-[#2a2a3a] text-[#888] hover:text-white hover:border-[#444] transition-all text-sm"
           >
             <GitBranch className="w-4 h-4" />
-            Star on GitHub
+            {t.cta.starGitHub}
           </a>
         </div>
 
         {/* Social proof */}
-        <p className="text-[#333] text-xs mt-10 font-mono">
-          MIT License · Node.js ≥ 20 · macOS · Linux · WSL
-        </p>
+        <p className="text-[#333] text-xs mt-10 font-mono">{t.cta.note}</p>
       </div>
     </section>
   );
