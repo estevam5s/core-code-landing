@@ -20,23 +20,42 @@ export async function POST() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        amount: 300, // R$ 3,00 em centavos
-        expiresIn: 1800, // 30 minutos
+        amount: 300,       // R$ 3,00 em centavos
+        expiresIn: 1800,   // 30 minutos
         description: "CoreCode CLI — Instalação via curl",
       }),
     });
 
     const data = await res.json();
 
+    // Log full response to understand the shape (check server logs)
+    console.log("[AbacatePay create] status:", res.status);
+    console.log("[AbacatePay create] response:", JSON.stringify(data, null, 2));
+
     if (!res.ok) {
       return NextResponse.json(
-        { error: data?.error ?? "Failed to create payment." },
+        { error: data?.error ?? data?.message ?? "Failed to create payment." },
         { status: res.status }
       );
     }
 
-    return NextResponse.json(data);
-  } catch {
+    // Normalize: AbacatePay may wrap in { data: { ... } } or return directly
+    const payload = data?.data ?? data;
+
+    // Map all possible field names for the PIX code and QR base64
+    const normalized = {
+      id:            payload.id,
+      brCode:        payload.brCode ?? payload.pixCode ?? payload.qrCode ?? payload.emv ?? "",
+      qrCodeBase64:  payload.brCodeBase64 ?? payload.qrCodeBase64 ?? payload.pixQrCode ?? payload.qrCodeImage ?? null,
+      expiresAt:     payload.expiresAt ?? payload.expireAt ?? payload.expirationDate ?? null,
+      status:        payload.status ?? "PENDING",
+    };
+
+    console.log("[AbacatePay create] normalized:", JSON.stringify(normalized, null, 2));
+
+    return NextResponse.json(normalized);
+  } catch (err) {
+    console.error("[AbacatePay create] error:", err);
     return NextResponse.json(
       { error: "Payment service unavailable." },
       { status: 502 }

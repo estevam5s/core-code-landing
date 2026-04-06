@@ -107,9 +107,10 @@ function useCountdown(targetDate: string | undefined) {
 }
 
 function QRDisplay({ brCode, base64 }: { brCode: string; base64?: string }) {
+  // Prefer base64 from AbacatePay, otherwise generate via our server route
   const qrUrl = base64
     ? `data:image/png;base64,${base64}`
-    : `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=10&data=${encodeURIComponent(brCode)}`;
+    : `/api/payment/qrcode?data=${encodeURIComponent(brCode)}`;
 
   return (
     <div className="flex justify-center">
@@ -118,9 +119,9 @@ function QRDisplay({ brCode, base64 }: { brCode: string; base64?: string }) {
         <img
           src={qrUrl}
           alt="PIX QR Code"
-          width={180}
-          height={180}
-          className="block"
+          width={200}
+          height={200}
+          className="block rounded"
         />
       </div>
     </div>
@@ -191,13 +192,12 @@ export function PaymentModal({ open, onClose }: Props) {
         return;
       }
 
-      // Support different response shapes from AbacatePay
-      const pixPayload = data?.data ?? data;
+      // Response is already normalized by /api/payment/create
       setPix({
-        id: pixPayload.id,
-        brCode: pixPayload.brCode ?? pixPayload.pixCode ?? pixPayload.qrCode ?? "",
-        qrCodeBase64: pixPayload.brCodeBase64 ?? pixPayload.qrCodeBase64 ?? pixPayload.pixQrCode,
-        expiresAt: pixPayload.expiresAt ?? pixPayload.expireAt,
+        id: data.id,
+        brCode: data.brCode ?? "",
+        qrCodeBase64: data.qrCodeBase64 ?? undefined,
+        expiresAt: data.expiresAt ?? undefined,
       });
       setStatus("pending");
     } catch {
@@ -214,8 +214,9 @@ export function PaymentModal({ open, onClose }: Props) {
       try {
         const res = await fetch(`/api/payment/check?id=${pix.id}`);
         const data = await res.json();
+        // Handle both nested and flat responses from check endpoint
         const payload = data?.data ?? data;
-        const s: string = (payload?.status ?? "").toUpperCase();
+        const s: string = (payload?.status ?? payload?.data?.status ?? "").toUpperCase();
 
         if (s === "PAID" || s === "APPROVED" || s === "COMPLETED") {
           stopPolling();
