@@ -1,19 +1,23 @@
 <div align="center">
 
-<img src="./public/docs-banner.svg" alt="CoreCode Landing" width="100%" />
+<img src="./public/corecode-cli.png" alt="CoreCode" width="140" />
 
 <br/>
+<br/>
+
+# CoreCode — Landing Page Oficial
 
 [![Next.js](https://img.shields.io/badge/Next.js-16.2-white?style=flat-square&logo=next.js)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react)](https://react.dev)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-38BDF8?style=flat-square&logo=tailwindcss)](https://tailwindcss.com)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org)
-[![Framer Motion](https://img.shields.io/badge/Framer_Motion-12-E8955A?style=flat-square)](https://www.framer.com/motion/)
-[![License](https://img.shields.io/badge/license-MIT-white?style=flat-square)](./LICENSE)
+[![Vercel](https://img.shields.io/badge/deploy-Vercel-white?style=flat-square&logo=vercel)](https://core-code-landing.vercel.app/)
+[![License](https://img.shields.io/badge/licença-MIT-white?style=flat-square)](./LICENSE)
+[![VS Code](https://img.shields.io/badge/VS%20Code-Extension-5865F2?style=flat-square&logo=visualstudiocode)](https://marketplace.visualstudio.com/items?itemName=corecodecli.corecode-vscode)
 
-**Landing page oficial do CoreCode — Next.js 16 · App Router · Tailwind v4 · i18n PT/EN**
+**Landing page oficial do CoreCode — Next.js 16 · App Router · Tailwind v4 · i18n PT/EN · Painel Admin · SEO Avançado**
 
-[**🌐 core-code-landing.vercel.app**](https://core-code-landing.vercel.app/) · [**📦 npm do CoreCode**](https://www.npmjs.com/package/@estevamsl/corecode) · [**⭐ CLI no GitHub**](https://github.com/estevam5s/CoreCode)
+[**🌐 core-code-landing.vercel.app**](https://core-code-landing.vercel.app/) · [**📦 npm do CoreCode**](https://www.npmjs.com/package/@estevamsl/corecode) · [**⭐ CLI no GitHub**](https://github.com/estevam5s/CoreCode) · [**🧩 VS Code**](https://marketplace.visualstudio.com/items?itemName=corecodecli.corecode-vscode)
 
 </div>
 
@@ -28,11 +32,15 @@
 | Funcionalidade | Detalhes |
 |---|---|
 | **i18n PT/EN** | React Context + `localStorage`, toggle na navbar |
-| **Instalar via npm** | Toggle `npm / curl` no hero, how-it-works e CTA |
-| **Efeitos especiais** | Partículas flutuantes, glow, shimmer, scanline |
-| **Terminal animado** | Simulação typewriter da sessão CoreCode |
-| **App Router** | `/`, `/docs`, `/pricing`, `/providers` — SSG |
-| **SEO completo** | OG image SVG, Twitter card, favicon SVG, metadados PT |
+| **Instalar via npm/curl** | Toggle `npm / curl` no hero, how-it-works e CTA |
+| **Canvas Wave Animation** | Linhas sinusoidais que seguem o cursor no Hero |
+| **SpotlightCard** | Gradiente radial seguindo o mouse nos feature cards |
+| **FlickeringGrid** | Grid de pontos animados renderizando "CoreCode" no footer |
+| **Seção VS Code** | Mockup interativo da extensão com seletor de modelos real |
+| **Painel Admin** | Dashboard em `/admin` com métricas de downloads curl/npm |
+| **Rastreamento curl** | API + ping do `install.sh` para contabilizar instalações |
+| **SEO completo** | JSON-LD, OG image dinâmica, sitemap, robots.txt, web manifest |
+| **Supabase** | Auth + RLS + service_role para o painel admin |
 | **Design system** | Laranja `#E8955A`, fundo `#0a0a0f`, glassmorphism |
 
 ---
@@ -78,39 +86,58 @@ Acesse: **http://localhost:1221**
 ```
 Core-Landing/
 ├── app/
-│   ├── layout.tsx               # Root layout — LanguageProvider, metadata, favicon
-│   ├── page.tsx                 # Homepage (/)
-│   ├── globals.css              # Tailwind + animações customizadas
+│   ├── layout.tsx                   # Root layout — metadata, JSON-LD, viewport
+│   ├── page.tsx                     # Homepage (/)
+│   ├── globals.css                  # Tailwind + animações customizadas
+│   ├── sitemap.ts                   # Sitemap dinâmico (/sitemap.xml)
+│   ├── robots.ts                    # robots.txt gerado (/robots.txt)
+│   ├── og/route.tsx                 # OG image dinâmica via @vercel/og (Edge)
 │   ├── _sections/
-│   │   ├── HeroSection.tsx      # Hero com terminal animado + toggle npm/curl
-│   │   ├── FeaturesSection.tsx  # Grid de 9 funcionalidades traduzidas
-│   │   ├── HowItWorksSection.tsx# 3 passos com MiniTerminal + toggle npm/curl
-│   │   ├── ProvidersSection.tsx # Cards dos 7 provedores FREE/LOCAL/PAID
-│   │   ├── PricingSection.tsx   # Planos Free / Pro com tabela comparativa
-│   │   └── CtaSection.tsx       # CTA final com toggle npm/curl
+│   │   ├── HeroSection.tsx          # Hero + canvas wave + partículas + install toggle
+│   │   ├── FeaturesSection.tsx      # Grid 9 cards com SpotlightCard
+│   │   ├── HowItWorksSection.tsx    # 3 passos com MiniTerminal
+│   │   ├── ProvidersSection.tsx     # Cards dos 10+ provedores FREE/LOCAL/PAID
+│   │   ├── VscodeSection.tsx        # Mockup interativo da extensão VS Code
+│   │   ├── PricingSection.tsx       # Planos Free / Pro com tabela comparativa
+│   │   └── CtaSection.tsx           # CTA final com toggle npm/curl
+│   ├── api/
+│   │   ├── track-curl/route.ts      # GET + POST para rastrear instalações curl
+│   │   └── npm-stats/route.ts       # Proxy para API do npm downloads
+│   ├── admin/
+│   │   ├── login/page.tsx           # Login Supabase Auth (split-screen)
+│   │   └── dashboard/page.tsx       # Dashboard 3 abas: geral / curl / npm
 │   ├── docs/
-│   │   ├── page.tsx             # Documentação técnica (/docs)
-│   │   └── _components/
-│   │       ├── DocsSidebar.tsx  # Navegação lateral
-│   │       └── DocsContent.tsx  # Conteúdo com CodeBlock + copy
+│   │   └── page.tsx                 # Documentação técnica (/docs)
 │   ├── pricing/
-│   │   └── page.tsx             # Preços detalhados (/pricing)
+│   │   └── page.tsx                 # Preços detalhados (/pricing)
 │   └── providers/
-│       └── page.tsx             # Provedores de IA (/providers)
+│       └── page.tsx                 # Provedores de IA (/providers)
 ├── components/
-│   ├── Navbar.tsx               # Navbar fixa — logo SVG, links, LanguageToggle
-│   ├── Footer.tsx               # Rodapé — 4 colunas, MIT, npm badge
-│   ├── Terminal.tsx             # Simulador terminal (Terminal + MiniTerminal)
-│   ├── CopyButton.tsx           # Botão copiar (ícone → check 2s)
-│   └── LanguageToggle.tsx       # Toggle PT | EN
+│   ├── Navbar.tsx                   # Navbar fixa — logo, links, VS Code, LanguageToggle
+│   ├── Footer.tsx                   # Rodapé — 4 colunas + FlickeringGrid "CoreCode"
+│   ├── Terminal.tsx                 # Simulador terminal (Terminal + MiniTerminal)
+│   ├── CopyButton.tsx               # Botão copiar com rastreamento curl
+│   ├── LanguageToggle.tsx           # Toggle PT | EN
+│   └── ui/
+│       ├── canvas.tsx               # Canvas wave animation (Hero background)
+│       ├── spotlight-card.tsx       # Gradiente radial no hover (Features)
+│       └── flickering-grid.tsx      # Grid de pontos animados (Footer)
 ├── contexts/
-│   └── LanguageContext.tsx      # Contexto de idioma + hook useLanguage()
+│   └── LanguageContext.tsx          # Contexto de idioma + hook useLanguage()
 ├── lib/
-│   └── i18n.ts                  # Todas as strings PT e EN
+│   ├── i18n.ts                      # Todas as strings PT e EN
+│   ├── supabase.ts                  # Client-side Supabase client
+│   ├── supabase-server.ts           # Server-side com service_role key
+│   └── utils.ts                     # cn() helper (clsx + tailwind-merge)
+├── middleware.ts                    # Proteção de rotas /admin/dashboard
+├── supabase/
+│   └── schema.sql                   # DDL: curl_downloads, page_views, views, funções
 └── public/
-    ├── icon.svg                 # Favicon SVG (terminal laranja 64×64)
-    ├── og-image.svg             # OG image (1200×630)
-    └── docs-banner.svg          # Banner documentação (1200×400)
+    ├── corecode-cli.png             # Ícone principal CoreCode (PNG)
+    ├── icon.svg                     # Favicon SVG
+    ├── og-image.svg                 # OG image estática (1200×630)
+    ├── docs-banner.svg              # Banner documentação
+    └── site.webmanifest             # PWA manifest
 ```
 
 ---
@@ -276,10 +303,17 @@ Banner de documentação:
 
 | Rota | Conteúdo | Renderização |
 |---|---|---|
-| `/` | Hero → Features → How It Works → Providers → Pricing → CTA | Static |
+| `/` | Hero → Features → How It Works → Providers → **VS Code** → Pricing → CTA | Static |
 | `/docs` | Sidebar + documentação técnica completa com CodeBlock | Static |
-| `/pricing` | Tabela comparativa Free / Pro / Enterprise (29 features) | Static |
+| `/pricing` | Tabela comparativa Free / Pro / Enterprise | Static |
 | `/providers` | Detalhes de cada provedor: modelos, chave, links | Static |
+| `/admin/login` | Login com Supabase Auth | Client |
+| `/admin/dashboard` | Dashboard de métricas curl/npm (protegido) | Client |
+| `/api/track-curl` | GET + POST — rastrear instalações via curl | Edge |
+| `/api/npm-stats` | Proxy npm downloads API | Server |
+| `/og` | OG image dinâmica via @vercel/og | Edge |
+| `/sitemap.xml` | Sitemap automático com 7 rotas | Server |
+| `/robots.txt` | robots.txt — bloqueia /admin e /api | Server |
 
 ---
 
@@ -304,6 +338,122 @@ export const metadata: Metadata = {
   },
 };
 ```
+
+---
+
+## Painel Admin
+
+O site inclui um painel de administração em `/admin` com rastreamento de downloads.
+
+### Acesso
+
+```
+/admin/login      → login com email + senha (Supabase Auth)
+/admin/dashboard  → métricas (protegido por middleware)
+```
+
+### Métricas disponíveis
+
+| Métrica | Fonte | Atualização |
+|---|---|---|
+| Downloads curl (total) | Supabase `curl_downloads` | Tempo real |
+| Downloads curl (hoje) | View `daily_curl_downloads` | A cada 60s |
+| Downloads curl (semana) | View `weekly_curl_downloads` | A cada 60s |
+| Downloads npm (dia) | npmjs.com API | A cada 60s |
+| Downloads npm (semana) | npmjs.com API | A cada 60s |
+| Downloads npm (mês) | npmjs.com API | A cada 60s |
+| Gráfico 30 dias | npmjs.com range API | A cada 60s |
+
+### Rastreamento curl
+
+O rastreamento de instalações via `curl ... | sh` usa duas estratégias:
+
+1. **Botão de cópia** (`CopyButton.tsx`) — ao copiar o comando curl, dispara um `POST /api/track-curl`
+2. **script `install.sh`** — o script pinga `GET /api/track-curl` em background ao ser executado:
+
+```sh
+track_install() {
+  curl -s --max-time 5 \
+    -A "CoreCode-installer/1.0 (sh)" \
+    "https://core-code-landing.vercel.app/api/track-curl" \
+    >/dev/null 2>&1 || true
+}
+# chamado em background: track_install &
+```
+
+### Schema Supabase
+
+```sql
+-- Tabela principal
+CREATE TABLE curl_downloads (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at timestamptz DEFAULT now(),
+  ip         text,
+  user_agent text,
+  referrer   text,
+  country    text
+);
+
+-- Views analíticas
+CREATE VIEW daily_curl_downloads  AS SELECT count(*) FROM curl_downloads WHERE created_at >= now() - interval '1 day';
+CREATE VIEW weekly_curl_downloads AS SELECT count(*) FROM curl_downloads WHERE created_at >= now() - interval '7 days';
+
+-- Função de estatísticas
+CREATE FUNCTION get_curl_stats() RETURNS json AS $$
+  SELECT json_build_object(
+    'total', count(*),
+    'today', count(*) FILTER (WHERE created_at >= now() - interval '1 day'),
+    'week',  count(*) FILTER (WHERE created_at >= now() - interval '7 days'),
+    'month', count(*) FILTER (WHERE created_at >= now() - interval '30 days')
+  ) FROM curl_downloads;
+$$ LANGUAGE sql;
+```
+
+---
+
+## SEO e metadados
+
+O site usa uma estratégia avançada de SEO com múltiplas camadas:
+
+### JSON-LD Structured Data
+
+4 blocos em `app/layout.tsx`:
+
+```json
+// SoftwareApplication
+{ "@type": "SoftwareApplication", "name": "CoreCode", "applicationCategory": "DeveloperApplication" }
+
+// WebSite com SearchAction
+{ "@type": "WebSite", "potentialAction": { "@type": "SearchAction" } }
+
+// BreadcrumbList
+{ "@type": "BreadcrumbList", "itemListElement": [...] }
+
+// FAQPage
+{ "@type": "FAQPage", "mainEntity": [...5 perguntas...] }
+```
+
+### OG Image dinâmica
+
+Gerada via `app/og/route.tsx` com Edge Runtime (`@vercel/og`):
+
+```
+/og                    → imagem padrão 1200×630
+/og?title=Docs         → imagem customizada para página de docs
+/og?title=Pricing&sub= → imagem para pricing
+```
+
+### Sitemap
+
+`app/sitemap.ts` gera `/sitemap.xml` com 7 rotas, prioridades e `changeFrequency`.
+
+### Security Headers
+
+Configurados em `next.config.ts`:
+- `Strict-Transport-Security` (HSTS)
+- `X-Frame-Options: DENY`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- Cache imutável de 1 ano para assets estáticos
 
 ---
 
@@ -369,12 +519,47 @@ npm run build
 
 ---
 
+## Variáveis de ambiente
+
+Crie um arquivo `.env.local` na raiz do projeto:
+
+```env
+# Supabase
+NEXT_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+SUPABASE_SERVICE_ROLE_KEY=eyJ...
+
+# npm tracking
+NPM_API_KEY=npm_...
+NPM_PACKAGE=@estevamsl/corecode
+
+# AbacatePay (pagamentos — opcional)
+ABACATEPAY_TOKEN=abc_dev_...
+ABACATEPAY_WEBHOOK_SECRET=seu_secret
+```
+
+---
+
+## Extensão VS Code
+
+Este site inclui uma seção dedicada (`VscodeSection`) para a extensão oficial do CoreCode no VS Code:
+
+- Mockup interativo do painel de chat com seletor de modelos real
+- 8 abas de providers com modelos e badges reais
+- Link direto para o Marketplace: `corecodecli.corecode-vscode`
+- Install command: `ext install corecodecli.corecode-vscode`
+
+[→ Ver extensão no Marketplace](https://marketplace.visualstudio.com/items?itemName=corecodecli.corecode-vscode)
+
+---
+
 ## Autor
 
 Criado por **Estevam Souza**
 
 - GitHub: [@estevam5s](https://github.com/estevam5s)
 - CLI: [npmjs.com/package/@estevamsl/corecode](https://www.npmjs.com/package/@estevamsl/corecode)
+- Extensão VS Code: [corecodecli.corecode-vscode](https://marketplace.visualstudio.com/items?itemName=corecodecli.corecode-vscode)
 - Site: [core-code-landing.vercel.app](https://core-code-landing.vercel.app/)
 
 ---
@@ -382,3 +567,13 @@ Criado por **Estevam Souza**
 ## Licença
 
 MIT © [Estevam Souza](https://github.com/estevam5s)
+
+---
+
+<div align="center">
+
+**[⬆ Voltar ao topo](#corecode--landing-page-oficial)**
+
+Feito com ❤️ por [Estevam Souza](https://github.com/estevam5s)
+
+</div>

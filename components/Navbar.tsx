@@ -55,7 +55,7 @@ export function Navbar() {
               {t.nav.github}
             </a>
             <a
-              href="https://marketplace.visualstudio.com/items?itemName=devnull-bootloader.corecode-vscode"
+              href="https://marketplace.visualstudio.com/items?itemName=corecodecli.corecode-vscode"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 text-sm text-[#888] hover:text-[#7289DA] transition-colors"
