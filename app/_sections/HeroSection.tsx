@@ -5,6 +5,7 @@ import { Terminal } from "@/components/Terminal";
 import { CopyButton } from "@/components/CopyButton";
 import { ArrowRight, GitBranch, Zap, Package } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { renderCanvas } from "@/components/ui/canvas";
 
 const CURL_CMD = "curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh";
 const NPM_CMD = "npm install -g @estevamsl/corecode";
@@ -38,7 +39,10 @@ export function HeroSection() {
   const [installTab, setInstallTab] = useState<"curl" | "npm">("npm");
   const [mounted, setMounted] = useState(false);
 
-  useEffect(() => { setMounted(true); }, []);
+  useEffect(() => {
+    setMounted(true);
+    renderCanvas();
+  }, []);
 
   const cmd = installTab === "curl" ? CURL_CMD : NPM_CMD;
 
@@ -184,6 +188,12 @@ export function HeroSection() {
           </div>
         </div>
       </div>
+
+      {/* Canvas animation */}
+      <canvas
+        id="hero-canvas"
+        className="pointer-events-none absolute inset-0 w-full h-full opacity-40"
+      />
 
       {/* Bottom fade */}
       <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[#0a0a0f] to-transparent pointer-events-none" />

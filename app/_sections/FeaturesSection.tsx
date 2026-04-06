@@ -2,6 +2,7 @@
 
 import { Brain, Code2, Shuffle, TerminalSquare, Wrench, GitFork, Search, FileCode, Diff, Shield } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 
 const ICONS = [Brain, Code2, TerminalSquare, Search, FileCode, Diff, Shuffle, Shield, GitFork];
 
@@ -31,10 +32,22 @@ export function FeaturesSection() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {t.features.items.map((feat, idx) => {
             const Icon = ICONS[idx];
+            const spotlightColors = [
+              "rgba(232, 149, 90, 0.2)",
+              "rgba(212, 96, 58, 0.15)",
+              "rgba(232, 149, 90, 0.12)",
+              "rgba(120, 180, 247, 0.12)",
+              "rgba(168, 85, 247, 0.12)",
+              "rgba(14, 165, 233, 0.12)",
+              "rgba(232, 149, 90, 0.15)",
+              "rgba(212, 96, 58, 0.12)",
+              "rgba(168, 85, 247, 0.15)",
+            ];
             return (
-              <div
+              <SpotlightCard
                 key={feat.title}
-                className={`card-hover glass rounded-xl p-6 group transition-all duration-300 hover:bg-[#13131f] ${idx === 0 ? "border-[#E8955A22] bg-[#E8955A05]" : ""}`}
+                spotlightColor={spotlightColors[idx % spotlightColors.length]}
+                className={`card-hover p-6 group transition-all duration-300 hover:bg-[#13131f] ${idx === 0 ? "border-[#E8955A22] bg-[#E8955A05]" : ""}`}
               >
                 <div className="flex items-start justify-between mb-5">
                   <div className="w-10 h-10 rounded-lg bg-[#E8955A12] flex items-center justify-center group-hover:bg-[#E8955A22] transition-colors">
@@ -50,7 +63,7 @@ export function FeaturesSection() {
                 <p className="text-[#555] text-sm leading-relaxed group-hover:text-[#666] transition-colors">
                   {feat.description}
                 </p>
-              </div>
+              </SpotlightCard>
             );
           })}
         </div>
