@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { MiniTerminal } from "@/components/Terminal";
 import { CopyButton } from "@/components/CopyButton";
-import { Package } from "lucide-react";
+import { PaymentModal } from "@/components/PaymentModal";
+import { Package, Lock } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-const CURL_CMD = "curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh";
 const NPM_CMD = "npm install -g @estevamsl/corecode";
 
 const TERMINALS = [
@@ -56,7 +56,8 @@ const TERMINALS = [
 export function HowItWorksSection() {
   const { t } = useLanguage();
   const [installTab, setInstallTab] = useState<"npm" | "curl">("npm");
-  const cmd = installTab === "curl" ? CURL_CMD : NPM_CMD;
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const cmd = NPM_CMD;
 
   return (
     <section className="py-24 px-4 sm:px-6 lg:px-8 border-t border-[#1e1e2e]">
@@ -121,13 +122,28 @@ export function HowItWorksSection() {
                           </button>
                         </div>
                       </div>
-                      <div className="flex items-center gap-3 rounded-lg border border-[#1e1e2e] bg-[#0d0d14] px-4 py-3 group hover:border-[#E8955A33] transition-colors">
-                        <span className="text-[#E8955A] text-sm font-mono flex-shrink-0">$</span>
-                        <code className="text-[#a8a8b8] text-xs font-mono flex-1 overflow-x-auto whitespace-nowrap scrollbar-none">
-                          {cmd}
-                        </code>
-                        <CopyButton text={cmd} />
-                      </div>
+                      {installTab === "curl" ? (
+                        <button
+                          onClick={() => setPaymentOpen(true)}
+                          className="flex items-center gap-3 rounded-lg border border-[#E8955A44] bg-[#0d0d14] px-4 py-3 w-full hover:border-[#E8955A88] transition-colors"
+                        >
+                          <Lock className="w-4 h-4 text-[#E8955A] flex-shrink-0" />
+                          <span className="text-[#a8a8b8] text-xs font-mono flex-1 text-left blur-[3px] select-none">
+                            curl -fsSL https://raw.githubusercontent.com/...
+                          </span>
+                          <span className="text-xs font-semibold text-[#E8955A] whitespace-nowrap">
+                            Pagar R$3 via PIX
+                          </span>
+                        </button>
+                      ) : (
+                        <div className="flex items-center gap-3 rounded-lg border border-[#1e1e2e] bg-[#0d0d14] px-4 py-3 group hover:border-[#E8955A33] transition-colors">
+                          <span className="text-[#E8955A] text-sm font-mono flex-shrink-0">$</span>
+                          <code className="text-[#a8a8b8] text-xs font-mono flex-1 overflow-x-auto whitespace-nowrap scrollbar-none">
+                            {cmd}
+                          </code>
+                          <CopyButton text={cmd} />
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -143,6 +159,8 @@ export function HowItWorksSection() {
           })}
         </div>
       </div>
+
+      <PaymentModal open={paymentOpen} onClose={() => setPaymentOpen(false)} />
     </section>
   );
 }

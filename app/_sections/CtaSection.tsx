@@ -2,16 +2,17 @@
 
 import { useState } from "react";
 import { CopyButton } from "@/components/CopyButton";
-import { ArrowRight, GitBranch, Package } from "lucide-react";
+import { PaymentModal } from "@/components/PaymentModal";
+import { ArrowRight, GitBranch, Package, Lock } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-const CURL_CMD = "curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh";
 const NPM_CMD = "npm install -g @estevamsl/corecode";
 
 export function CtaSection() {
   const { t } = useLanguage();
   const [installTab, setInstallTab] = useState<"npm" | "curl">("npm");
-  const cmd = installTab === "curl" ? CURL_CMD : NPM_CMD;
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const cmd = NPM_CMD;
 
   return (
     <section className="py-28 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
@@ -63,13 +64,28 @@ export function CtaSection() {
         </div>
 
         {/* Install box */}
-        <div className="flex items-center gap-3 rounded-xl border border-[#E8955A33] bg-[#0d0d14] px-5 py-4 max-w-xl mx-auto mb-8 glow-orange">
-          <span className="text-[#E8955A] font-mono">$</span>
-          <code className="text-[#a8a8b8] text-sm font-mono flex-1 text-left overflow-x-auto whitespace-nowrap">
-            {cmd}
-          </code>
-          <CopyButton text={cmd} />
-        </div>
+        {installTab === "curl" ? (
+          <button
+            onClick={() => setPaymentOpen(true)}
+            className="flex items-center gap-3 rounded-xl border border-[#E8955A44] bg-[#0d0d14] px-5 py-4 max-w-xl mx-auto mb-8 w-full hover:border-[#E8955A88] transition-colors glow-orange"
+          >
+            <Lock className="w-4 h-4 text-[#E8955A] flex-shrink-0" />
+            <span className="text-[#a8a8b8] text-sm font-mono flex-1 text-left blur-[3px] select-none">
+              curl -fsSL https://raw.githubusercontent.com/...
+            </span>
+            <span className="text-sm font-semibold text-[#E8955A] whitespace-nowrap">
+              Pagar R$3 via PIX
+            </span>
+          </button>
+        ) : (
+          <div className="flex items-center gap-3 rounded-xl border border-[#E8955A33] bg-[#0d0d14] px-5 py-4 max-w-xl mx-auto mb-8 glow-orange">
+            <span className="text-[#E8955A] font-mono">$</span>
+            <code className="text-[#a8a8b8] text-sm font-mono flex-1 text-left overflow-x-auto whitespace-nowrap">
+              {cmd}
+            </code>
+            <CopyButton text={cmd} />
+          </div>
+        )}
 
         {/* Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -96,6 +112,8 @@ export function CtaSection() {
         {/* Social proof */}
         <p className="text-[#333] text-xs mt-10 font-mono">{t.cta.note}</p>
       </div>
+
+      <PaymentModal open={paymentOpen} onClose={() => setPaymentOpen(false)} />
     </section>
   );
 }

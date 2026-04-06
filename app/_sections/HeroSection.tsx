@@ -3,10 +3,10 @@
 import { useState, useEffect } from "react";
 import { Terminal } from "@/components/Terminal";
 import { CopyButton } from "@/components/CopyButton";
-import { ArrowRight, GitBranch, Zap, Package } from "lucide-react";
+import { PaymentModal } from "@/components/PaymentModal";
+import { ArrowRight, GitBranch, Zap, Package, Lock } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-const CURL_CMD = "curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh";
 const NPM_CMD = "npm install -g @estevamsl/corecode";
 
 // Floating particle
@@ -37,10 +37,11 @@ export function HeroSection() {
   const { t } = useLanguage();
   const [installTab, setInstallTab] = useState<"curl" | "npm">("npm");
   const [mounted, setMounted] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
 
   useEffect(() => { setMounted(true); }, []);
 
-  const cmd = installTab === "curl" ? CURL_CMD : NPM_CMD;
+  const cmd = NPM_CMD;
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
@@ -143,13 +144,28 @@ export function HeroSection() {
                   </button>
                 </div>
               </div>
-              <div className="flex items-center gap-3 rounded-lg border border-[#1e1e2e] bg-[#0d0d14] px-4 py-3 max-w-lg group hover:border-[#E8955A33] transition-colors">
-                <span className="text-[#E8955A] text-sm font-mono flex-shrink-0">$</span>
-                <code className="text-[#a8a8b8] text-xs font-mono flex-1 overflow-x-auto whitespace-nowrap scrollbar-none">
-                  {cmd}
-                </code>
-                <CopyButton text={cmd} />
-              </div>
+              {installTab === "curl" ? (
+                <button
+                  onClick={() => setPaymentOpen(true)}
+                  className="flex items-center gap-3 rounded-lg border border-[#E8955A44] bg-[#0d0d14] px-4 py-3 max-w-lg w-full hover:border-[#E8955A88] transition-colors group"
+                >
+                  <Lock className="w-4 h-4 text-[#E8955A] flex-shrink-0" />
+                  <span className="text-[#a8a8b8] text-xs font-mono flex-1 text-left blur-[3px] select-none">
+                    curl -fsSL https://raw.githubusercontent.com/...
+                  </span>
+                  <span className="text-xs font-semibold text-[#E8955A] whitespace-nowrap">
+                    Pagar R$3 via PIX
+                  </span>
+                </button>
+              ) : (
+                <div className="flex items-center gap-3 rounded-lg border border-[#1e1e2e] bg-[#0d0d14] px-4 py-3 max-w-lg group hover:border-[#E8955A33] transition-colors">
+                  <span className="text-[#E8955A] text-sm font-mono flex-shrink-0">$</span>
+                  <code className="text-[#a8a8b8] text-xs font-mono flex-1 overflow-x-auto whitespace-nowrap scrollbar-none">
+                    {cmd}
+                  </code>
+                  <CopyButton text={cmd} />
+                </div>
+              )}
               <p className="text-xs text-[#333] mt-2 font-mono">{t.hero.installNote}</p>
             </div>
 
@@ -187,6 +203,8 @@ export function HeroSection() {
 
       {/* Bottom fade */}
       <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[#0a0a0f] to-transparent pointer-events-none" />
+
+      <PaymentModal open={paymentOpen} onClose={() => setPaymentOpen(false)} />
     </section>
   );
 }
