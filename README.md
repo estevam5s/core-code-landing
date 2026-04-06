@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./public/corecode-cli.png" alt="CoreCode" width="140" />
+<img src="./public/corecode-cli.png" alt="CoreCode" width="400" />
 
 <br/>
 <br/>
