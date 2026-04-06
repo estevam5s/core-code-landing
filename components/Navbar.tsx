@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
-import { Menu, X, GitFork } from "lucide-react";
+import { Menu, X, GitFork, Puzzle } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LanguageToggle } from "./LanguageToggle";
 
@@ -53,6 +53,16 @@ export function Navbar() {
             >
               <GitFork className="w-4 h-4" />
               {t.nav.github}
+            </a>
+            <a
+              href="https://marketplace.visualstudio.com/items?itemName=devnull-bootloader.corecode-vscode"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 text-sm text-[#888] hover:text-[#7289DA] transition-colors"
+              title="CoreCode VS Code Extension"
+            >
+              <Puzzle className="w-4 h-4" />
+              <span className="hidden lg:inline">VS Code</span>
             </a>
             <LanguageToggle />
             <a

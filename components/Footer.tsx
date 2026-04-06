@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { GitFork, Package, Terminal } from "lucide-react";
+import { GitFork, Package, Terminal, Puzzle } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { FlickeringGrid } from "@/components/ui/flickering-grid";
 
@@ -41,6 +41,7 @@ const FOOTER_LINKS: FooterColumn[] = [
     links: [
       { label: "GitHub", href: "https://github.com/estevam5s/CoreCode", external: true },
       { label: "npm", href: "https://www.npmjs.com/package/@estevamsl/corecode", external: true },
+      { label: "VS Code Extension", href: "https://marketplace.visualstudio.com/items?itemName=devnull-bootloader.corecode-vscode", external: true },
       { label: "Issues", href: "https://github.com/estevam5s/CoreCode/issues", external: true },
       { label: "Licença MIT", href: "https://github.com/estevam5s/CoreCode/blob/main/LICENSE", external: true },
     ],
@@ -91,6 +92,16 @@ export function Footer() {
               aria-label="npm"
             >
               <Package className="w-4 h-4" />
+            </a>
+            <a
+              href="https://marketplace.visualstudio.com/items?itemName=devnull-bootloader.corecode-vscode"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-8 h-8 rounded-lg border border-[#1e1e2e] flex items-center justify-center text-[#444] hover:text-[#7289DA] hover:border-[#7289DA33] transition-all"
+              aria-label="VS Code Extension"
+              title="CoreCode VS Code Extension"
+            >
+              <Puzzle className="w-4 h-4" />
             </a>
             <a
               href="https://twitter.com"

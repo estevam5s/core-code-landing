@@ -2,6 +2,7 @@ import { HeroSection } from "./_sections/HeroSection";
 import { FeaturesSection } from "./_sections/FeaturesSection";
 import { HowItWorksSection } from "./_sections/HowItWorksSection";
 import { ProvidersSection } from "./_sections/ProvidersSection";
+import { VscodeSection } from "./_sections/VscodeSection";
 import { PricingSection } from "./_sections/PricingSection";
 import { CtaSection } from "./_sections/CtaSection";
 import { Navbar } from "@/components/Navbar";
@@ -16,6 +17,7 @@ export default function Home() {
         <FeaturesSection />
         <HowItWorksSection />
         <ProvidersSection />
+        <VscodeSection />
         <PricingSection />
         <CtaSection />
       </main>
