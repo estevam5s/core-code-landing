@@ -105,15 +105,6 @@ export const metadata: Metadata = {
     title: "CoreCode — CLI de IA para Desenvolvedores",
     description:
       "Qualquer modelo. Toda ferramenta. Zero limites. CLI open source com suporte a Groq, OpenAI, Gemini, Anthropic, Ollama e mais 348 modelos via OpenRouter.",
-    images: [
-      {
-        url: "/og",
-        width: 1200,
-        height: 630,
-        alt: "CoreCode — CLI de IA para Desenvolvedores. Qualquer modelo. Toda ferramenta. Zero limites.",
-        type: "image/png",
-      },
-    ],
   },
 
   twitter: {
@@ -123,12 +114,6 @@ export const metadata: Metadata = {
     title: "CoreCode — CLI de IA para Desenvolvedores",
     description:
       "Qualquer modelo. Toda ferramenta. Zero limites. CLI open source com 348 modelos de IA direto no terminal.",
-    images: [
-      {
-        url: "/og",
-        alt: "CoreCode CLI — AI para desenvolvedores",
-      },
-    ],
   },
 
   alternates: {
