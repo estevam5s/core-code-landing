@@ -15,22 +15,24 @@ import {
   Package,
   MessageCircle,
   X,
+  ArrowRight,
+  CheckCircle2,
 } from "lucide-react";
 
 const STEPS = {
   pt: [
-    { num: "01", label: "Fork", desc: "Faça um fork do repositório no GitHub" },
-    { num: "02", label: "Clone", desc: "Clone o fork para sua máquina local" },
-    { num: "03", label: "Branch", desc: "Crie uma branch descritiva para sua mudança" },
-    { num: "04", label: "PR", desc: "Abra um Pull Request com descrição clara" },
-    { num: "05", label: "Review", desc: "Aguarde o code review e itere se necessário" },
+    { num: "01", label: "Fork", desc: "Faça um fork do repositório no GitHub", icon: GitFork },
+    { num: "02", label: "Clone", desc: "Clone o fork para sua máquina local", icon: Code2 },
+    { num: "03", label: "Branch", desc: "Crie uma branch descritiva para sua mudança", icon: Zap },
+    { num: "04", label: "PR", desc: "Abra um Pull Request com descrição clara", icon: GitPullRequest },
+    { num: "05", label: "Review", desc: "Aguarde o code review e itere se necessário", icon: CheckCircle2 },
   ],
   en: [
-    { num: "01", label: "Fork", desc: "Fork the repository on GitHub" },
-    { num: "02", label: "Clone", desc: "Clone the fork to your local machine" },
-    { num: "03", label: "Branch", desc: "Create a descriptive branch for your change" },
-    { num: "04", label: "PR", desc: "Open a Pull Request with a clear description" },
-    { num: "05", label: "Review", desc: "Await code review and iterate if needed" },
+    { num: "01", label: "Fork", desc: "Fork the repository on GitHub", icon: GitFork },
+    { num: "02", label: "Clone", desc: "Clone the fork to your local machine", icon: Code2 },
+    { num: "03", label: "Branch", desc: "Create a descriptive branch for your change", icon: Zap },
+    { num: "04", label: "PR", desc: "Open a Pull Request with a clear description", icon: GitPullRequest },
+    { num: "05", label: "Review", desc: "Await code review and iterate if needed", icon: CheckCircle2 },
   ],
 };
 
@@ -77,36 +79,38 @@ const ROADMAP = {
   ],
 };
 
-const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
-  "Em desenvolvimento": { bg: "#22d3ee14", text: "#22d3ee" },
-  "In development": { bg: "#22d3ee14", text: "#22d3ee" },
-  Planejado: { bg: "#a855f714", text: "#a855f7" },
-  Planned: { bg: "#a855f714", text: "#a855f7" },
-  Roadmap: { bg: "#E8955A14", text: "#E8955A" },
+const STATUS_CONFIG: Record<string, { bg: string; text: string; border: string }> = {
+  "Em desenvolvimento": { bg: "#22d3ee12", text: "#22d3ee", border: "#22d3ee33" },
+  "In development":     { bg: "#22d3ee12", text: "#22d3ee", border: "#22d3ee33" },
+  Planejado:            { bg: "#a855f712", text: "#a855f7", border: "#a855f733" },
+  Planned:              { bg: "#a855f712", text: "#a855f7", border: "#a855f733" },
+  Roadmap:              { bg: "#E8955A12", text: "#E8955A", border: "#E8955A33" },
 };
 
 const CONTRIBUTORS = [
-  { name: "Estevam", initials: "ES", color: "#E8955A" },
+  { name: "Estevam S.", initials: "ES", color: "#E8955A" },
   { name: "Contributor", initials: "C1", color: "#4a9eff" },
   { name: "Contributor", initials: "C2", color: "#a855f7" },
+  { name: "Contributor", initials: "C3", color: "#22c55e" },
 ];
 
 export function CommunityPageContent() {
   const { lang } = useLanguage();
 
-  const heading = lang === "pt" ? "Faça parte da comunidade" : "Join the community";
-  const subheading =
-    lang === "pt"
-      ? "CoreCode é open-source e vive da comunidade. Contribua, reporte bugs, sugira features ou simplesmente use e compartilhe."
-      : "CoreCode is open-source and lives from the community. Contribute, report bugs, suggest features or simply use and share.";
+  const ui = {
+    heading: lang === "pt" ? "Faça parte da comunidade" : "Join the community",
+    subheading:
+      lang === "pt"
+        ? "CoreCode é open-source e vive da comunidade. Contribua, reporte bugs, sugira features ou simplesmente use e compartilhe."
+        : "CoreCode is open-source and lives from the community. Contribute, report bugs, suggest features or simply use and share.",
+    howToContribute: lang === "pt" ? "Como contribuir" : "How to contribute",
+    contributorsLabel: lang === "pt" ? "Contribuidores" : "Contributors",
+    roadmapLabel: lang === "pt" ? "Roadmap" : "Roadmap",
+    beNextContrib: lang === "pt" ? "Seja o próximo!" : "Be the next one!",
+    openPRs: lang === "pt" ? "PRs abertos" : "Open PRs",
+  };
 
-  const howToContribute =
-    lang === "pt" ? "Como contribuir" : "How to contribute";
-  const contributorsLabel =
-    lang === "pt" ? "Contribuidores" : "Contributors";
-  const roadmapLabel = lang === "pt" ? "Roadmap" : "Roadmap";
-
-  const communityCards = [
+  const communityLinks = [
     {
       icon: Code2,
       title: "GitHub",
@@ -117,12 +121,13 @@ export function CommunityPageContent() {
       href: "https://github.com/estevam5s/CoreCode",
       cta: lang === "pt" ? "Ver repositório" : "View repository",
       stats: [
-        { icon: Star, label: "Stars", value: "124" },
-        { icon: GitFork, label: "Forks", value: "18" },
-        { icon: GitPullRequest, label: "Issues", value: "7" },
+        { icon: Star,          label: "Stars",  value: "124" },
+        { icon: GitFork,       label: "Forks",  value: "18" },
+        { icon: GitPullRequest,label: "Issues", value: "7" },
       ],
       color: "#e8e8f0",
-      accentBg: "#1e1e2e",
+      accentColor: "#E8955A",
+      accentBg: "#E8955A0d",
     },
     {
       icon: Package,
@@ -135,7 +140,8 @@ export function CommunityPageContent() {
       cta: lang === "pt" ? "Ver no npm" : "View on npm",
       stats: [{ icon: Users, label: "Downloads", value: "1.2k" }],
       color: "#cb3837",
-      accentBg: "#cb383714",
+      accentColor: "#cb3837",
+      accentBg: "#cb383712",
     },
     {
       icon: MessageCircle,
@@ -148,7 +154,8 @@ export function CommunityPageContent() {
       cta: lang === "pt" ? "Entrar no Discord" : "Join Discord",
       stats: [],
       color: "#5865f2",
-      accentBg: "#5865f214",
+      accentColor: "#5865f2",
+      accentBg: "#5865f212",
     },
     {
       icon: X,
@@ -161,7 +168,8 @@ export function CommunityPageContent() {
       cta: lang === "pt" ? "Seguir" : "Follow",
       stats: [],
       color: "#1da1f2",
-      accentBg: "#1da1f214",
+      accentColor: "#1da1f2",
+      accentBg: "#1da1f212",
     },
   ];
 
@@ -172,99 +180,86 @@ export function CommunityPageContent() {
     <div className="min-h-screen bg-[#0a0a0f] text-[#e8e8f0] flex flex-col">
       <Navbar />
 
-      <main className="flex-1 pt-24 pb-20">
-        {/* Header */}
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 mb-16 text-center">
-          <div
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium mb-6"
-            style={{
-              background: "#E8955A14",
-              border: "1px solid #E8955A33",
-              color: "#E8955A",
-            }}
-          >
-            <Users className="w-3.5 h-3.5" />
-            Community
-          </div>
-          <h1
-            className="text-4xl sm:text-5xl font-bold mb-4"
-            style={{ animation: "fade-up 0.6s ease forwards" }}
-          >
-            {heading}
-          </h1>
-          <p
-            className="text-[#888] text-lg max-w-2xl mx-auto"
-            style={{ animation: "fade-up 0.6s ease 0.15s forwards", opacity: 0 }}
-          >
-            {subheading}
-          </p>
-        </section>
+      <main className="flex-1">
+        {/* ── Page hero ──────────────────────────────────────── */}
+        <div className="relative pt-28 pb-20 overflow-hidden">
+          <div className="absolute inset-0 bg-grid opacity-20 pointer-events-none" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[350px] rounded-full bg-[#E8955A04] blur-[120px] pointer-events-none" />
 
-        {/* Community cards */}
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 mb-20">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {communityCards.map((card, i) => {
+          <div className="container relative z-10 text-center max-w-3xl mx-auto">
+            <div className="badge mb-6 mx-auto animate-fade-up">
+              <Users className="w-3 h-3" />
+              {lang === "pt" ? "Comunidade" : "Community"}
+            </div>
+            <h1 className="text-display text-white mb-5 animate-fade-up-delay-1">
+              {ui.heading}
+            </h1>
+            <p className="text-[#666] text-lg max-w-2xl mx-auto animate-fade-up-delay-2 leading-relaxed">
+              {ui.subheading}
+            </p>
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#0a0a0f] to-transparent pointer-events-none" />
+        </div>
+
+        {/* ── Community links ────────────────────────────────── */}
+        <section className="container pb-20 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {communityLinks.map((card, i) => {
               const Icon = card.icon;
               return (
                 <div
                   key={card.title}
-                  className="rounded-xl p-6 flex flex-col card-hover"
-                  style={{
-                    background: "#111118",
-                    border: "1px solid #1e1e2e",
-                    animation: `fade-up 0.5s ease ${i * 0.08}s forwards`,
-                    opacity: 0,
-                  }}
+                  className="flex flex-col rounded-2xl border border-[#1e1e2e] bg-[#111118] p-6 hover:border-[#2a2a3a] transition-all hover:-translate-y-0.5 animate-fade-up group"
+                  style={{ animationDelay: `${i * 80}ms`, animationFillMode: "both" }}
                 >
+                  {/* Header */}
                   <div className="flex items-start gap-4 mb-4">
                     <div
-                      className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
-                      style={{ background: card.accentBg }}
+                      className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 border"
+                      style={{
+                        background: card.accentBg,
+                        borderColor: card.accentColor + "33",
+                      }}
                     >
-                      <Icon className="w-5 h-5" style={{ color: card.color }} />
+                      <Icon className="w-5 h-5" style={{ color: card.accentColor }} />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-base">{card.title}</h3>
-                      <p className="text-sm mt-1" style={{ color: "#888" }}>
-                        {card.desc}
-                      </p>
+                      <h3 className="font-bold text-white text-base">{card.title}</h3>
+                      <p className="text-sm text-[#666] mt-0.5 leading-relaxed">{card.desc}</p>
                     </div>
                   </div>
 
+                  {/* Stats */}
                   {card.stats.length > 0 && (
-                    <div className="flex gap-4 mb-4">
+                    <div className="flex gap-5 mb-5 p-3 rounded-xl bg-[#0d0d14] border border-[#1e1e2e]">
                       {card.stats.map((stat) => {
                         const StatIcon = stat.icon;
                         return (
-                          <div key={stat.label} className="flex items-center gap-1.5 text-sm">
-                            <StatIcon className="w-3.5 h-3.5" style={{ color: "#555" }} />
-                            <span className="font-mono font-medium">{stat.value}</span>
-                            <span style={{ color: "#555" }}>{stat.label}</span>
+                          <div key={stat.label} className="flex items-center gap-1.5">
+                            <StatIcon className="w-3.5 h-3.5 text-[#555]" />
+                            <span className="font-mono font-bold text-white text-sm">{stat.value}</span>
+                            <span className="text-[#555] text-xs">{stat.label}</span>
                           </div>
                         );
                       })}
                     </div>
                   )}
 
+                  {/* CTA */}
                   <a
                     href={card.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-auto inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg transition-colors w-fit"
+                    className="mt-auto inline-flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl w-fit transition-all"
                     style={{
-                      background: "#1e1e2e",
-                      color: card.color,
-                      border: `1px solid ${card.color}22`,
-                    }}
-                    onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLAnchorElement).style.background = `${card.color}14`;
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLAnchorElement).style.background = "#1e1e2e";
+                      background: card.accentBg,
+                      color: card.accentColor,
+                      border: `1px solid ${card.accentColor}22`,
                     }}
                   >
                     <Icon className="w-4 h-4" />
                     {card.cta}
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </a>
                 </div>
               );
@@ -272,117 +267,98 @@ export function CommunityPageContent() {
           </div>
         </section>
 
-        {/* How to contribute */}
-        <section className="max-w-3xl mx-auto px-4 sm:px-6 mb-20">
-          <h2 className="text-2xl font-bold mb-8 text-center">{howToContribute}</h2>
-          <div className="relative">
-            <div
-              className="absolute left-5 top-0 bottom-0 w-px"
-              style={{ background: "linear-gradient(180deg, #E8955A44, #E8955A11)" }}
-            />
-            <div className="space-y-6">
-              {steps.map((step, i) => (
+        <div className="divider-glow container max-w-5xl mx-auto mb-20" />
+
+        {/* ── How to contribute ──────────────────────────────── */}
+        <section className="container pb-20 max-w-3xl mx-auto">
+          <h2 className="text-section-heading text-white mb-10 text-center">
+            {ui.howToContribute}
+          </h2>
+          <div className="space-y-4">
+            {steps.map((step, i) => {
+              const Icon = step.icon;
+              return (
                 <div
                   key={step.num}
-                  className="relative flex gap-6 items-start"
-                  style={{
-                    animation: `slide-in-left 0.5s ease ${i * 0.1}s forwards`,
-                    opacity: 0,
-                  }}
+                  className="flex items-start gap-4 p-5 rounded-2xl border border-[#1e1e2e] bg-[#0d0d14] hover:border-[#E8955A22] hover:bg-[#111118] transition-all animate-fade-up"
+                  style={{ animationDelay: `${i * 80}ms`, animationFillMode: "both" }}
                 >
-                  <div
-                    className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-mono text-xs font-bold"
-                    style={{
-                      background: "#E8955A14",
-                      border: "1px solid #E8955A44",
-                      color: "#E8955A",
-                    }}
-                  >
-                    {step.num}
-                  </div>
-                  <div className="pt-2">
-                    <span className="font-semibold text-sm mr-2">{step.label}</span>
-                    <span className="text-sm" style={{ color: "#888" }}>
-                      {step.desc}
-                    </span>
+                  <div className="step-badge flex-shrink-0">{step.num}</div>
+                  <div className="flex items-start gap-3 flex-1">
+                    <Icon className="w-4 h-4 text-[#444] mt-0.5 flex-shrink-0" />
+                    <div>
+                      <span className="font-bold text-white text-sm">{step.label}</span>
+                      <p className="text-[#666] text-sm mt-0.5">{step.desc}</p>
+                    </div>
                   </div>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
         </section>
 
-        {/* Contributors */}
-        <section className="max-w-3xl mx-auto px-4 sm:px-6 mb-20 text-center">
-          <h2 className="text-2xl font-bold mb-8">{contributorsLabel}</h2>
-          <div className="flex items-center justify-center gap-4 flex-wrap">
+        {/* ── Contributors ───────────────────────────────────── */}
+        <section className="container pb-20 max-w-3xl mx-auto text-center">
+          <h2 className="text-section-heading text-white mb-10">{ui.contributorsLabel}</h2>
+          <div className="flex items-center justify-center gap-5 flex-wrap">
             {CONTRIBUTORS.map((c, i) => (
               <div key={i} className="flex flex-col items-center gap-2">
                 <div
-                  className="w-14 h-14 rounded-full flex items-center justify-center text-sm font-bold"
+                  className="w-14 h-14 rounded-full flex items-center justify-center text-sm font-bold border-2 transition-transform hover:scale-105"
                   style={{
-                    background: `${c.color}22`,
-                    border: `2px solid ${c.color}55`,
+                    background: `${c.color}15`,
+                    borderColor: `${c.color}44`,
                     color: c.color,
-                    boxShadow: `0 0 16px ${c.color}22`,
+                    boxShadow: `0 0 20px ${c.color}18`,
                   }}
                 >
                   {c.initials}
                 </div>
-                <span className="text-xs" style={{ color: "#555" }}>
-                  {c.name}
-                </span>
+                <span className="text-xs text-[#555]">{c.name}</span>
               </div>
             ))}
-            <div
-              className="w-14 h-14 rounded-full flex items-center justify-center text-xs"
-              style={{ background: "#1e1e2e", border: "2px dashed #2a2a3a", color: "#555" }}
-            >
-              +you
+            {/* +you CTA */}
+            <div className="flex flex-col items-center gap-2">
+              <a
+                href="https://github.com/estevam5s/CoreCode/fork"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-14 h-14 rounded-full flex items-center justify-center text-xs font-mono border-2 border-dashed border-[#2a2a3a] text-[#444] hover:border-[#E8955A55] hover:text-[#E8955A] transition-all"
+              >
+                +you
+              </a>
+              <span className="text-xs text-[#333]">{ui.beNextContrib}</span>
             </div>
           </div>
         </section>
 
-        {/* Roadmap */}
-        <section className="max-w-3xl mx-auto px-4 sm:px-6">
-          <h2 className="text-2xl font-bold mb-8 text-center">{roadmapLabel}</h2>
+        {/* ── Roadmap ────────────────────────────────────────── */}
+        <section className="container pb-24 max-w-3xl mx-auto">
+          <h2 className="text-section-heading text-white mb-10 text-center">{ui.roadmapLabel}</h2>
           <div className="space-y-4">
             {roadmap.map((item, i) => {
               const Icon = item.icon;
-              const statusStyle = STATUS_COLORS[item.status] ?? {
-                bg: "#E8955A14",
-                text: "#E8955A",
-              };
+              const statusConf = STATUS_CONFIG[item.status] ?? STATUS_CONFIG.Roadmap;
               return (
                 <div
                   key={i}
-                  className="flex items-start gap-4 p-5 rounded-xl"
-                  style={{
-                    background: "#111118",
-                    border: "1px solid #1e1e2e",
-                    animation: `fade-up 0.5s ease ${i * 0.1}s forwards`,
-                    opacity: 0,
-                  }}
+                  className="flex items-start gap-4 p-6 rounded-2xl border border-[#1e1e2e] bg-[#111118] hover:border-[#2a2a3a] transition-all animate-fade-up"
+                  style={{ animationDelay: `${i * 80}ms`, animationFillMode: "both" }}
                 >
-                  <div
-                    className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
-                    style={{ background: "#E8955A14" }}
-                  >
-                    <Icon className="w-4.5 h-4.5 text-[#E8955A]" style={{ color: "#E8955A" }} />
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-[#E8955A10] border border-[#E8955A20]">
+                    <Icon className="w-5 h-5 text-[#E8955A]" />
                   </div>
                   <div className="flex-1">
-                    <div className="flex items-center gap-3 flex-wrap mb-1">
-                      <span className="font-semibold text-sm">{item.title}</span>
+                    <div className="flex items-center gap-3 flex-wrap mb-1.5">
+                      <span className="font-bold text-white text-sm">{item.title}</span>
                       <span
-                        className="text-xs px-2 py-0.5 rounded-full"
-                        style={{ background: statusStyle.bg, color: statusStyle.text }}
+                        className="status-badge"
+                        style={{ background: statusConf.bg, color: statusConf.text, borderColor: statusConf.border, border: "1px solid" }}
                       >
                         {item.status}
                       </span>
                     </div>
-                    <p className="text-sm" style={{ color: "#888" }}>
-                      {item.desc}
-                    </p>
+                    <p className="text-sm text-[#666] leading-relaxed">{item.desc}</p>
                   </div>
                 </div>
               );
@@ -392,17 +368,6 @@ export function CommunityPageContent() {
       </main>
 
       <Footer />
-
-      <style>{`
-        @keyframes fade-up {
-          from { opacity: 0; transform: translateY(24px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes slide-in-left {
-          from { opacity: 0; transform: translateX(-20px); }
-          to { opacity: 1; transform: translateX(0); }
-        }
-      `}</style>
     </div>
   );
 }

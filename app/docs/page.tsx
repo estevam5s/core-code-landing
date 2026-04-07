@@ -11,14 +11,27 @@ export const metadata: Metadata = {
 
 export default function DocsPage() {
   return (
-    <div className="bg-[#0a0a0f] min-h-screen">
+    <div className="bg-[#0a0a0f] min-h-screen flex flex-col">
       <Navbar />
-      <div className="pt-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      {/* Breadcrumb strip */}
+      <div className="border-b border-[#1a1a24] bg-[#07070c]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="breadcrumb py-3">
+            <a href="/">CoreCode</a>
+            <span className="opacity-40">/</span>
+            <span className="text-[#e8e8f0]">Docs</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div className="flex gap-8 py-10">
           <DocsSidebar />
           <DocsContent />
         </div>
       </div>
+
       <Footer />
     </div>
   );

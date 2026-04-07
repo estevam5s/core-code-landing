@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MiniTerminal } from "@/components/Terminal";
 import { CopyButton } from "@/components/CopyButton";
-import { Package } from "lucide-react";
+import { Package, ChevronRight } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const CURL_CMD = "curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh";
@@ -16,22 +16,22 @@ const TERMINALS = [
       "",
       "  added 3 packages in 113ms",
       "",
-      "  CoreCode instalado! Execute: corecode",
+      "  ✓ CoreCode instalado! Execute: corecode",
     ],
-    highlightLine: 0,
+    highlightLine: 4,
   },
   {
     lines: [
       "$ corecode",
       "",
-      " + Any model. Every tool. Zero limits. +",
+      " ╔═══════════════════════════════════╗",
+      " ║  Any model. Every tool. No limits ║",
+      " ╚═══════════════════════════════════╝",
       "",
-      " ┌─────────────────────────────────┐",
-      " │  Provider  Groq                 │",
-      " │  Model     llama-3.3-70b        │",
-      " └─────────────────────────────────┘",
+      " Provider  →  Groq",
+      " Model     →  llama-3.3-70b-versatile",
       "",
-      " ● cloud   Ready — type /help",
+      " ● Ready — type /help to start",
     ],
     highlightLine: 2,
   },
@@ -39,111 +39,142 @@ const TERMINALS = [
     lines: [
       "> escreva um hook React para debounce",
       "",
-      " ● Aqui está o hook useDebounce:",
+      " ● Claro! Aqui está o hook useDebounce:",
       "",
-      "   function useDebounce<T>(value: T, delay: number) {",
-      "     const [debounced, setDebounced] = useState(value);",
-      "     ...",
+      "   function useDebounce<T>(value: T, ms: number) {",
+      "     const [deb, setDeb] = useState(value);",
+      "     useEffect(() => {",
+      "       const t = setTimeout(() => setDeb(value), ms);",
+      "       return () => clearTimeout(t);",
+      "     }, [value, ms]);",
+      "     return deb;",
       "   }",
-      "",
-      "> /model gpt-4o",
-      " ● gpt-4o",
     ],
-    highlightLine: 9,
+    highlightLine: 2,
   },
 ];
 
 export function HowItWorksSection() {
   const { t } = useLanguage();
+  const [activeStep, setActiveStep] = useState(0);
   const [installTab, setInstallTab] = useState<"npm" | "curl">("npm");
   const cmd = installTab === "curl" ? CURL_CMD : NPM_CMD;
 
+  const steps = t.howItWorks.steps;
+
   return (
-    <section className="py-24 px-4 sm:px-6 lg:px-8 border-t border-[#1e1e2e]">
-      <div className="max-w-6xl mx-auto">
+    <section className="bg-dark-section relative overflow-hidden">
+      {/* Top divider glow */}
+      <div className="divider-glow" />
+
+      <div className="container py-24 lg:py-36">
         {/* Section header */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E8955A33] bg-[#E8955A0a] text-xs text-[#E8955A] mb-4">
-            {t.howItWorks.badge}
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
+        <div className="mb-16 max-w-[720px]">
+          <div className="badge mb-6">{t.howItWorks.badge}</div>
+          <h2 className="text-display text-white mb-5">
             {t.howItWorks.heading}
           </h2>
-          <p className="text-[#888] text-lg max-w-2xl mx-auto">
+          <p className="text-[#777] text-lg leading-relaxed max-w-[500px]">
             {t.howItWorks.subheading}
           </p>
         </div>
 
-        {/* Steps */}
-        <div className="space-y-16">
-          {t.howItWorks.steps.map((step, i) => {
-            const term = TERMINALS[i];
-            const isFirst = i === 0;
-            return (
-              <div
+        <div className="grid lg:grid-cols-[340px_1fr] gap-8 lg:gap-12 items-start">
+
+          {/* ── Step tabs (left) ───────────────────────────────────── */}
+          <div className="flex flex-col gap-2">
+            {steps.map((step, i) => (
+              <button
                 key={step.number}
-                className={`grid md:grid-cols-2 gap-10 items-center ${i % 2 === 1 ? "md:[&>*:first-child]:order-last" : ""}`}
+                onClick={() => setActiveStep(i)}
+                className={`group flex items-start gap-4 p-4 rounded-xl text-left transition-all duration-250 border ${
+                  activeStep === i
+                    ? "bg-[#E8955A0d] border-[#E8955A30] shadow-lg shadow-[#E8955A08]"
+                    : "bg-transparent border-transparent hover:bg-white/3 hover:border-white/6"
+                }`}
               >
-                {/* Text */}
-                <div>
-                  <div className="flex items-center gap-3 mb-4">
-                    <span className="text-4xl font-bold text-[#E8955A22] font-mono">{step.number}</span>
-                    <div className="h-px flex-1 bg-[#1e1e2e]" />
+                <span
+                  className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold font-mono border transition-all ${
+                    activeStep === i
+                      ? "border-[#E8955A] bg-[#E8955A] text-white"
+                      : "border-[#2a2a3a] text-[#444] group-hover:border-[#333]"
+                  }`}
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <div className={`font-semibold text-sm mb-1 transition-colors ${activeStep === i ? "text-white" : "text-[#666] group-hover:text-[#888]"}`}>
+                    {step.title}
                   </div>
-                  <h3 className="text-2xl font-bold text-white mb-3">{step.title}</h3>
-                  <p className="text-[#888] leading-relaxed mb-4">{step.description}</p>
-
-                  {/* Install tab only on step 0 */}
-                  {isFirst && (
-                    <div className="mt-4">
-                      <div className="flex items-center gap-2 mb-3">
-                        <div className="flex items-center gap-1 rounded-lg border border-[#1e1e2e] bg-[#0d0d14] p-0.5">
-                          <button
-                            onClick={() => setInstallTab("npm")}
-                            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono transition-all ${
-                              installTab === "npm"
-                                ? "bg-[#E8955A] text-white"
-                                : "text-[#555] hover:text-[#888]"
-                            }`}
-                          >
-                            <Package className="w-3 h-3" />
-                            npm
-                          </button>
-                          <button
-                            onClick={() => setInstallTab("curl")}
-                            className={`px-2.5 py-1 rounded-md text-xs font-mono transition-all ${
-                              installTab === "curl"
-                                ? "bg-[#E8955A] text-white"
-                                : "text-[#555] hover:text-[#888]"
-                            }`}
-                          >
-                            curl
-                          </button>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3 rounded-lg border border-[#1e1e2e] bg-[#0d0d14] px-4 py-3 group hover:border-[#E8955A33] transition-colors">
-                        <span className="text-[#E8955A] text-sm font-mono flex-shrink-0">$</span>
-                        <code className="text-[#a8a8b8] text-xs font-mono flex-1 overflow-x-auto whitespace-nowrap scrollbar-none">
-                          {cmd}
-                        </code>
-                        <CopyButton text={cmd} />
-                      </div>
-                    </div>
-                  )}
+                  <p className={`text-xs leading-relaxed transition-colors ${activeStep === i ? "text-[#888]" : "text-[#444]"}`}>
+                    {step.description}
+                  </p>
                 </div>
-
-                {/* Terminal */}
-                <MiniTerminal
-                  lines={term.lines}
-                  highlightLine={term.highlightLine}
-                  className="w-full"
+                <ChevronRight
+                  className={`w-4 h-4 flex-shrink-0 mt-0.5 transition-all ${
+                    activeStep === i ? "text-[#E8955A] translate-x-0.5" : "text-[#333] group-hover:text-[#444]"
+                  }`}
                 />
+              </button>
+            ))}
+
+            {/* Install snippet on step 0 */}
+            {activeStep === 0 && (
+              <div className="mt-4 animate-fade-up">
+                <div className="flex items-center gap-0.5 p-0.5 rounded-lg border border-[#1e1e2e] bg-[#0d0d14] w-fit mb-3">
+                  {(["npm", "curl"] as const).map((tab) => (
+                    <button
+                      key={tab}
+                      onClick={() => setInstallTab(tab)}
+                      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono transition-all ${
+                        installTab === tab ? "bg-[#E8955A] text-white" : "text-[#555] hover:text-[#888]"
+                      }`}
+                    >
+                      {tab === "npm" && <Package className="w-3 h-3" />}
+                      {tab}
+                    </button>
+                  ))}
+                </div>
+                <div className="code-box">
+                  <span className="text-[#E8955A] font-mono text-sm flex-shrink-0">$</span>
+                  <code className="text-[#a8a8b8] text-xs font-mono flex-1 overflow-x-auto whitespace-nowrap scrollbar-none">
+                    {cmd}
+                  </code>
+                  <CopyButton text={cmd} />
+                </div>
               </div>
-            );
-          })}
+            )}
+          </div>
+
+          {/* ── Terminal display (right) ───────────────────────────── */}
+          <div className="relative">
+            <div className="absolute -inset-4 rounded-2xl bg-[#E8955A04] blur-2xl pointer-events-none" />
+            <MiniTerminal
+              lines={TERMINALS[activeStep].lines}
+              highlightLine={TERMINALS[activeStep].highlightLine}
+              className="w-full relative z-10"
+            />
+
+            {/* Step indicator dot */}
+            <div className="flex items-center gap-2 mt-4 justify-end">
+              {steps.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setActiveStep(i)}
+                  className={`rounded-full transition-all ${
+                    activeStep === i
+                      ? "w-5 h-1.5 bg-[#E8955A]"
+                      : "w-1.5 h-1.5 bg-[#2a2a3a] hover:bg-[#3a3a4a]"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
+      {/* Bottom divider glow */}
+      <div className="divider-glow" />
     </section>
   );
 }

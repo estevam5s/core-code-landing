@@ -1,57 +1,59 @@
 "use client";
 
 import { useState } from "react";
-import { Check, GitFork, Terminal, ExternalLink, Package } from "lucide-react";
+import { Check, GitFork, Terminal, ExternalLink, Package, Shield, Zap, ChevronDown, ChevronUp } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CopyButton } from "@/components/CopyButton";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
 
 const CURL_CMD = "curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh";
 const NPM_CMD = "npm install -g @estevamsl/corecode";
 
 const FEATURES = {
   pt: [
-    "Groq (llama-3.3-70b, mixtral, gemma)",
-    "Ollama (modelos locais, 100% offline)",
-    "OpenAI (GPT-4o, o3-mini)",
-    "Google Gemini (2.0 Flash, Pro)",
-    "Anthropic (Claude Sonnet, Opus)",
-    "OpenAI-Compatible (vLLM, OpenRouter, etc.)",
-    "Modo demo Mock (sem chave necessária)",
-    "Todos os 20+ slash commands",
-    "Leitor de arquivos (@file, @glob)",
-    "Ferramenta Bash (!comando)",
-    "Busca na web (/search DuckDuckGo)",
-    "Agente diff & apply de código",
-    "Gestão de sessão (/save, /compact, /export)",
-    "Chaves em runtime (/key provider key)",
-    "System prompt customizado (/system)",
-    "Histórico de conversa completo",
-    "Modelos e endpoints customizados (/add)",
-    "Zero telemetria — totalmente privado",
-    "Licença MIT — código totalmente aberto",
-    "Sem conta, sem cadastro, sem cartão",
+    { label: "Groq (llama-3.3-70b, mixtral, gemma)", hot: true },
+    { label: "Ollama (modelos locais, 100% offline)", hot: false },
+    { label: "OpenAI (GPT-4o, o3-mini)", hot: false },
+    { label: "Google Gemini (2.0 Flash, Pro)", hot: false },
+    { label: "Anthropic (Claude Sonnet, Opus)", hot: false },
+    { label: "OpenAI-Compatible (vLLM, OpenRouter, etc.)", hot: false },
+    { label: "Modo demo Mock (sem chave necessária)", hot: false },
+    { label: "Todos os 20+ slash commands", hot: false },
+    { label: "Leitor de arquivos (@file, @glob)", hot: true },
+    { label: "Ferramenta Bash (!comando)", hot: false },
+    { label: "Busca na web (/search DuckDuckGo)", hot: false },
+    { label: "Agente diff & apply de código", hot: true },
+    { label: "Gestão de sessão (/save, /compact, /export)", hot: false },
+    { label: "Chaves em runtime (/key provider key)", hot: false },
+    { label: "System prompt customizado (/system)", hot: false },
+    { label: "Histórico de conversa completo", hot: false },
+    { label: "Modelos e endpoints customizados (/add)", hot: false },
+    { label: "Zero telemetria — totalmente privado", hot: true },
+    { label: "Licença MIT — código totalmente aberto", hot: false },
+    { label: "Sem conta, sem cadastro, sem cartão", hot: false },
   ],
   en: [
-    "Groq (llama-3.3-70b, mixtral, gemma)",
-    "Ollama (local models, 100% offline)",
-    "OpenAI (GPT-4o, o3-mini)",
-    "Google Gemini (2.0 Flash, Pro)",
-    "Anthropic (Claude Sonnet, Opus)",
-    "OpenAI-Compatible (vLLM, OpenRouter, etc.)",
-    "Mock demo mode (no key needed)",
-    "All 20+ slash commands",
-    "File reader (@file, @glob)",
-    "Bash tool (!command)",
-    "Web search (/search DuckDuckGo)",
-    "Code diff & apply agent",
-    "Session management (/save, /compact, /export)",
-    "Runtime API keys (/key provider key)",
-    "Custom system prompt (/system)",
-    "Full conversation history",
-    "Custom models & endpoints (/add)",
-    "Zero telemetry — fully private",
-    "MIT License — fully open source",
-    "No account, no signup, no credit card",
+    { label: "Groq (llama-3.3-70b, mixtral, gemma)", hot: true },
+    { label: "Ollama (local models, 100% offline)", hot: false },
+    { label: "OpenAI (GPT-4o, o3-mini)", hot: false },
+    { label: "Google Gemini (2.0 Flash, Pro)", hot: false },
+    { label: "Anthropic (Claude Sonnet, Opus)", hot: false },
+    { label: "OpenAI-Compatible (vLLM, OpenRouter, etc.)", hot: false },
+    { label: "Mock demo mode (no key needed)", hot: false },
+    { label: "All 20+ slash commands", hot: false },
+    { label: "@file and @glob reader", hot: true },
+    { label: "Bash tool (!command)", hot: false },
+    { label: "Web search (/search DuckDuckGo)", hot: false },
+    { label: "Code diff & apply agent", hot: true },
+    { label: "Session management (/save, /compact, /export)", hot: false },
+    { label: "Runtime API keys (/key provider key)", hot: false },
+    { label: "Custom system prompt (/system)", hot: false },
+    { label: "Full conversation history", hot: false },
+    { label: "Custom models & endpoints (/add)", hot: false },
+    { label: "Zero telemetry — fully private", hot: true },
+    { label: "MIT License — fully open source", hot: false },
+    { label: "No account, no signup, no credit card", hot: false },
   ],
 };
 
@@ -111,7 +113,7 @@ const UI = {
     planName: "Grátis",
     planPeriod: "para sempre",
     planDesc: "Todos os recursos, todos os provedores, sem restrições.",
-    planCta: "Ver no GitHub",
+    planCta: "Começar agora",
     whatsIncluded: "Tudo incluído",
     installTitle: "Instalar em um comando",
     installDesc: "Funciona no macOS, Linux e WSL. Node.js 20+ necessário.",
@@ -125,6 +127,7 @@ const UI = {
     faqTitle: "Perguntas frequentes",
     mit: "Licença MIT",
     mitDesc: "Use, modifique e distribua livremente. Para sempre.",
+    noCard: "Sem cartão · Sem conta · MIT License",
   },
   en: {
     badge: "Pricing",
@@ -134,7 +137,7 @@ const UI = {
     planName: "Free",
     planPeriod: "forever",
     planDesc: "Every feature, every provider, no restrictions.",
-    planCta: "View on GitHub",
+    planCta: "Get started now",
     whatsIncluded: "Everything included",
     installTitle: "Install in one command",
     installDesc: "Works on macOS, Linux, and WSL. Node.js 20+ required.",
@@ -148,8 +151,35 @@ const UI = {
     faqTitle: "Frequently asked questions",
     mit: "MIT License",
     mitDesc: "Use, modify, and distribute freely. Forever.",
+    noCard: "No card · No account · MIT License",
   },
 };
+
+function FaqItem({ q, a }: { q: string; a: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="faq-item">
+      <button
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between text-left gap-4 group"
+      >
+        <span className="font-semibold text-white text-sm group-hover:text-[#E8955A] transition-colors">
+          {q}
+        </span>
+        {open ? (
+          <ChevronUp className="w-4 h-4 text-[#E8955A] flex-shrink-0" />
+        ) : (
+          <ChevronDown className="w-4 h-4 text-[#555] flex-shrink-0 group-hover:text-[#888] transition-colors" />
+        )}
+      </button>
+      {open && (
+        <p className="mt-3 text-sm text-[#777] leading-relaxed animate-fade-up">
+          {a}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export function PricingPageContent() {
   const { lang } = useLanguage();
@@ -160,156 +190,184 @@ export function PricingPageContent() {
   const cmd = installTab === "curl" ? CURL_CMD : NPM_CMD;
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <div className="min-h-screen bg-[#0a0a0f] text-[#e8e8f0] flex flex-col">
+      <Navbar />
 
-      {/* Header */}
-      <div className="text-center mb-16">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E8955A33] bg-[#E8955A0a] text-xs text-[#E8955A] mb-6 font-mono">
-          {ui.badge}
+      <main className="flex-1">
+        {/* ── Page hero ─────────────────────────────────────── */}
+        <div className="relative pt-28 pb-20 overflow-hidden">
+          <div className="absolute inset-0 bg-grid opacity-20 pointer-events-none" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[350px] rounded-full bg-[#E8955A05] blur-[130px] pointer-events-none" />
+
+          <div className="container relative z-10 text-center max-w-3xl mx-auto">
+            <div className="badge mb-6 mx-auto animate-fade-up">{ui.badge}</div>
+            <h1 className="text-display text-white mb-4 animate-fade-up-delay-1">
+              {ui.heading}{" "}
+              <span className="gradient-text">{ui.headingAccent}</span>
+            </h1>
+            <p className="text-[#666] text-lg max-w-2xl mx-auto animate-fade-up-delay-2 leading-relaxed">
+              {ui.subtitle}
+            </p>
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#0a0a0f] to-transparent pointer-events-none" />
         </div>
-        <h1 className="text-5xl sm:text-6xl font-bold text-white mb-4 tracking-tight">
-          {ui.heading}{" "}
-          <span className="text-[#E8955A]">{ui.headingAccent}</span>
-        </h1>
-        <p className="text-[#888] text-lg max-w-2xl mx-auto leading-relaxed">
-          {ui.subtitle}
-        </p>
-      </div>
 
-      {/* Single plan card */}
-      <div className="max-w-2xl mx-auto mb-16">
-        <div className="relative rounded-2xl border border-[#E8955A44] bg-[#111118] shadow-2xl shadow-[#E8955A11] p-8">
-          <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-            <span className="flex items-center gap-2 text-sm px-5 py-1.5 rounded-full bg-[#E8955A] text-white font-semibold shadow-lg">
-              🎉 {ui.planName} — {ui.planPeriod}
-            </span>
-          </div>
+        <div className="container pb-24 max-w-5xl mx-auto">
+          {/* ── Main pricing card ────────────────────────────── */}
+          <div className="max-w-2xl mx-auto mb-16">
+            <div className="card-gradient-border relative shadow-2xl shadow-[#E8955A08] p-8 overflow-hidden">
+              {/* Top gradient line */}
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E8955A66] to-transparent rounded-t-2xl" />
 
-          <div className="text-center mb-8 pt-4">
-            <div className="flex items-end justify-center gap-2 mb-2">
-              <span className="text-7xl font-black text-white">$0</span>
-              <span className="text-[#555] text-lg mb-3">/ {ui.planPeriod}</span>
-            </div>
-            <p className="text-[#888] text-sm">{ui.planDesc}</p>
-          </div>
-
-          <a
-            href="https://github.com/estevam5s/CoreCode"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[#E8955A] text-white font-bold text-base hover:bg-[#D4603A] transition-colors shadow-lg shadow-[#E8955A22] mb-8"
-          >
-            <Terminal className="w-4 h-4" />
-            {ui.planCta}
-          </a>
-
-          {/* Feature list */}
-          <p className="text-xs text-[#555] uppercase tracking-widest font-mono mb-4">{ui.whatsIncluded}</p>
-          <div className="grid sm:grid-cols-2 gap-2">
-            {features.map((f) => (
-              <div key={f} className="flex items-start gap-2.5">
-                <Check className="w-4 h-4 text-[#E8955A] flex-shrink-0 mt-0.5" />
-                <span className="text-[#888] text-sm">{f}</span>
+              {/* Plan badge */}
+              <div className="absolute -top-px left-1/2 -translate-x-1/2">
+                <span className="inline-flex items-center gap-1.5 px-5 py-1.5 rounded-b-full bg-[#E8955A] text-white text-xs font-bold shadow-lg shadow-[#E8955A33]">
+                  🎉 {ui.planName} — {ui.planPeriod}
+                </span>
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
 
-      {/* Install section */}
-      <div className="mb-16 rounded-xl border border-[#1e1e2e] bg-[#111118] overflow-hidden">
-        <div className="px-6 pt-6 pb-4 border-b border-[#1e1e2e]">
-          <h2 className="text-white font-bold text-lg mb-1">{ui.installTitle}</h2>
-          <p className="text-[#555] text-sm">{ui.installDesc}</p>
-        </div>
-        <div className="p-6">
-          {/* Tab switcher */}
-          <div className="flex items-center gap-1 mb-4">
-            <div className="flex items-center gap-1 rounded-lg border border-[#1e1e2e] bg-[#0d0d14] p-0.5">
-              <button
-                onClick={() => setInstallTab("npm")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono transition-all ${
-                  installTab === "npm"
-                    ? "bg-[#E8955A] text-white"
-                    : "text-[#555] hover:text-[#888]"
-                }`}
+              {/* Price */}
+              <div className="text-center mb-8 pt-6">
+                <div className="flex items-end justify-center gap-2 mb-2">
+                  <span className="text-8xl font-black text-white leading-none tracking-tight">$0</span>
+                  <span className="text-[#555] text-xl mb-3">/ {ui.planPeriod}</span>
+                </div>
+                <p className="text-[#666] text-sm">{ui.planDesc}</p>
+              </div>
+
+              {/* CTA button */}
+              <a
+                href="https://github.com/estevam5s/CoreCode"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary w-full justify-center text-sm shadow-lg shadow-[#E8955A20] mb-3"
               >
-                <Package className="w-3 h-3" />
-                npm
-              </button>
-              <button
-                onClick={() => setInstallTab("curl")}
-                className={`px-3 py-1.5 rounded-md text-xs font-mono transition-all ${
-                  installTab === "curl"
-                    ? "bg-[#E8955A] text-white"
-                    : "text-[#555] hover:text-[#888]"
-                }`}
-              >
-                curl
-              </button>
+                <Terminal className="w-4 h-4" />
+                {ui.planCta}
+              </a>
+              <p className="text-center text-xs text-[#333] font-mono mb-8">{ui.noCard}</p>
+
+              {/* Feature grid */}
+              <p className="text-label text-[#444] mb-4">{ui.whatsIncluded}</p>
+              <div className="grid sm:grid-cols-2 gap-2.5">
+                {features.map((f) => (
+                  <div key={f.label} className="flex items-start gap-2.5">
+                    <Check
+                      className={`w-4 h-4 flex-shrink-0 mt-0.5 ${
+                        f.hot ? "text-[#E8955A]" : "text-[#3a3a4a]"
+                      }`}
+                    />
+                    <span className={`text-sm ${f.hot ? "text-[#ccc]" : "text-[#666]"}`}>
+                      {f.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-          <div className="flex items-center gap-3 rounded-lg bg-[#0d0d14] border border-[#1e1e2e] px-4 py-3">
-            <span className="text-[#E8955A] text-sm font-mono">$</span>
-            <code className="text-[#a8a8b8] text-sm font-mono flex-1 overflow-x-auto whitespace-nowrap scrollbar-none">{cmd}</code>
-            <CopyButton text={cmd} />
+
+          {/* ── Perks row ────────────────────────────────────── */}
+          <div className="grid md:grid-cols-3 gap-5 mb-16">
+            {[
+              {
+                icon: GitFork,
+                title: ui.openSource,
+                desc: ui.openSourceDesc,
+                cta: { label: ui.viewGitHub, href: "https://github.com/estevam5s/CoreCode" },
+              },
+              {
+                icon: Terminal,
+                title: ui.noAccount,
+                desc: ui.noAccountDesc,
+                cta: null,
+              },
+              {
+                icon: Shield,
+                title: ui.zeroData,
+                desc: ui.zeroDataDesc,
+                cta: null,
+              },
+            ].map((card) => {
+              const Icon = card.icon;
+              return (
+                <div key={card.title} className="card p-6 rounded-2xl">
+                  <div className="w-10 h-10 rounded-xl bg-[#E8955A10] border border-[#E8955A20] flex items-center justify-center mb-4">
+                    <Icon className="w-5 h-5 text-[#E8955A]" />
+                  </div>
+                  <h3 className="text-white font-bold mb-2 text-sm">{card.title}</h3>
+                  <p className="text-[#555] text-sm leading-relaxed mb-4">{card.desc}</p>
+                  {card.cta && (
+                    <a
+                      href={card.cta.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1.5 text-xs text-[#E8955A] hover:text-[#F0A470] transition-colors font-mono"
+                    >
+                      {card.cta.label}
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+              );
+            })}
           </div>
-        </div>
-      </div>
 
-      {/* 3 highlight cards */}
-      <div className="grid md:grid-cols-3 gap-5 mb-16">
-        <div className="rounded-xl border border-[#1e1e2e] bg-[#111118] p-6">
-          <div className="w-10 h-10 rounded-lg bg-[#E8955A15] border border-[#E8955A33] flex items-center justify-center mb-4">
-            <GitFork className="w-5 h-5 text-[#E8955A]" />
-          </div>
-          <h3 className="text-white font-semibold mb-2">{ui.openSource}</h3>
-          <p className="text-[#555] text-sm leading-relaxed mb-4">{ui.openSourceDesc}</p>
-          <a
-            href="https://github.com/estevam5s/CoreCode"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-xs text-[#E8955A] hover:underline font-mono"
-          >
-            {ui.viewGitHub} <ExternalLink className="w-3 h-3" />
-          </a>
-        </div>
-
-        <div className="rounded-xl border border-[#1e1e2e] bg-[#111118] p-6">
-          <div className="w-10 h-10 rounded-lg bg-[#E8955A15] border border-[#E8955A33] flex items-center justify-center mb-4">
-            <Terminal className="w-5 h-5 text-[#E8955A]" />
-          </div>
-          <h3 className="text-white font-semibold mb-2">{ui.noAccount}</h3>
-          <p className="text-[#555] text-sm leading-relaxed">{ui.noAccountDesc}</p>
-        </div>
-
-        <div className="rounded-xl border border-[#1e1e2e] bg-[#111118] p-6">
-          <div className="w-10 h-10 rounded-lg bg-[#E8955A15] border border-[#E8955A33] flex items-center justify-center mb-4">
-            <Check className="w-5 h-5 text-[#E8955A]" />
-          </div>
-          <h3 className="text-white font-semibold mb-2">{ui.zeroData}</h3>
-          <p className="text-[#555] text-sm leading-relaxed">{ui.zeroDataDesc}</p>
-        </div>
-      </div>
-
-      {/* MIT banner */}
-      <div className="mb-16 rounded-xl border border-[#E8955A22] bg-[#E8955A05] p-6 text-center">
-        <p className="text-[#E8955A] font-bold text-lg mb-1">{ui.mit}</p>
-        <p className="text-[#666] text-sm">{ui.mitDesc}</p>
-      </div>
-
-      {/* FAQ */}
-      <div>
-        <h2 className="text-2xl font-bold text-white mb-8">{ui.faqTitle}</h2>
-        <div className="space-y-4">
-          {faqs.map((faq) => (
-            <div key={faq.q} className="border border-[#1e1e2e] rounded-lg p-5 bg-[#111118]">
-              <h3 className="text-white font-semibold mb-2">{faq.q}</h3>
-              <p className="text-[#888] text-sm leading-relaxed">{faq.a}</p>
+          {/* ── Install section ───────────────────────────────── */}
+          <div className="mb-16 rounded-2xl border border-[#1e1e2e] bg-[#111118] overflow-hidden">
+            <div className="px-6 pt-6 pb-4 border-b border-[#1e1e2e] flex items-start justify-between flex-wrap gap-3">
+              <div>
+                <h2 className="text-white font-bold text-base mb-1">{ui.installTitle}</h2>
+                <p className="text-[#555] text-sm">{ui.installDesc}</p>
+              </div>
+              <div className="flex items-center gap-0.5 p-0.5 rounded-lg border border-[#1e1e2e] bg-[#0d0d14]">
+                {(["npm", "curl"] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    onClick={() => setInstallTab(tab)}
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-mono transition-all ${
+                      installTab === tab ? "bg-[#E8955A] text-white" : "text-[#555] hover:text-[#888]"
+                    }`}
+                  >
+                    {tab === "npm" && <Package className="w-3 h-3" />}
+                    {tab}
+                  </button>
+                ))}
+              </div>
             </div>
-          ))}
+            <div className="p-6">
+              <div className="code-box glow-orange">
+                <span className="text-[#E8955A] font-mono text-sm flex-shrink-0">$</span>
+                <code className="text-[#a8a8b8] text-sm font-mono flex-1 overflow-x-auto whitespace-nowrap scrollbar-none">
+                  {cmd}
+                </code>
+                <CopyButton text={cmd} />
+              </div>
+            </div>
+          </div>
+
+          {/* ── MIT banner ───────────────────────────────────── */}
+          <div className="mb-16 rounded-2xl border border-[#E8955A22] bg-[#E8955A05] p-8 text-center relative overflow-hidden">
+            <div className="absolute inset-0 bg-grid opacity-30 pointer-events-none" />
+            <div className="relative z-10">
+              <Zap className="w-8 h-8 text-[#E8955A] mx-auto mb-3" />
+              <p className="text-white font-bold text-xl mb-2">{ui.mit}</p>
+              <p className="text-[#777] text-sm">{ui.mitDesc}</p>
+            </div>
+          </div>
+
+          {/* ── FAQ ──────────────────────────────────────────── */}
+          <div>
+            <h2 className="text-section-heading text-white mb-8">{ui.faqTitle}</h2>
+            <div className="rounded-2xl border border-[#1e1e2e] bg-[#111118] px-6 divide-y-0">
+              {faqs.map((faq) => (
+                <FaqItem key={faq.q} q={faq.q} a={faq.a} />
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
+      </main>
+
+      <Footer />
     </div>
   );
 }

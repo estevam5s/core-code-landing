@@ -3,6 +3,7 @@ import { FeaturesSection } from "./_sections/FeaturesSection";
 import { HowItWorksSection } from "./_sections/HowItWorksSection";
 import { ProvidersSection } from "./_sections/ProvidersSection";
 import { VscodeSection } from "./_sections/VscodeSection";
+import { TestimonialsSection } from "./_sections/TestimonialsSection";
 import { PricingSection } from "./_sections/PricingSection";
 import { CtaSection } from "./_sections/CtaSection";
 import { Navbar } from "@/components/Navbar";
@@ -18,6 +19,7 @@ export default function Home() {
         <HowItWorksSection />
         <ProvidersSection />
         <VscodeSection />
+        <TestimonialsSection />
         <PricingSection />
         <CtaSection />
       </main>

@@ -26,11 +26,20 @@ export const metadata: Metadata = {
 
 export default function ProvidersPage() {
   return (
-    <div className="bg-[#0a0a0f] min-h-screen">
+    <div className="bg-[#0a0a0f] min-h-screen flex flex-col">
       <Navbar />
-      <main className="pt-14">
+
+      {/* Page header */}
+      <div className="relative pt-28 pb-10 overflow-hidden">
+        <div className="absolute inset-0 bg-grid opacity-20 pointer-events-none" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[250px] rounded-full bg-[#E8955A04] blur-[100px] pointer-events-none" />
+        <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[#0a0a0f] to-transparent pointer-events-none" />
+      </div>
+
+      <main className="flex-1">
         <ProvidersPageContent />
       </main>
+
       <Footer />
     </div>
   );

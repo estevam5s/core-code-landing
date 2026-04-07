@@ -154,8 +154,13 @@ export function DocsSidebar() {
   };
 
   return (
-    <aside className="hidden lg:block w-60 flex-shrink-0 sticky top-20 h-[calc(100vh-5rem)] overflow-y-auto">
-      <div className="pb-10 space-y-1">
+    <aside className="hidden lg:block w-64 flex-shrink-0 sticky top-20 h-[calc(100vh-5rem)] overflow-y-auto scrollbar-none">
+      {/* Sidebar header */}
+      <div className="mb-4 pb-4 border-b border-[#1a1a24]">
+        <p className="text-label text-[#333] px-3">Documentação</p>
+      </div>
+
+      <div className="pb-10 space-y-0.5">
         {sections.map((section) => {
           const Icon = section.icon;
           const isExpanded = expandedSections.includes(section.id);
@@ -163,33 +168,55 @@ export function DocsSidebar() {
             <div key={section.id}>
               <button
                 onClick={() => handleSectionClick(section)}
-                className="flex items-center justify-between w-full text-left px-3 py-2 rounded-lg hover:bg-[#111118] group transition-colors"
+                className={clsx(
+                  "flex items-center justify-between w-full text-left px-3 py-2 rounded-xl group transition-all",
+                  isExpanded ? "bg-[#111118]" : "hover:bg-[#0d0d14]"
+                )}
               >
-                <div className="flex items-center gap-2">
-                  <Icon className="w-4 h-4 text-[#555] group-hover:text-[#E8955A] transition-colors" />
-                  <span className="text-sm font-medium text-[#888] group-hover:text-white transition-colors">
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className={clsx(
+                      "w-6 h-6 rounded-md flex items-center justify-center transition-all",
+                      isExpanded
+                        ? "bg-[#E8955A15] border border-[#E8955A25]"
+                        : "bg-transparent group-hover:bg-[#1e1e2e]"
+                    )}
+                  >
+                    <Icon
+                      className={clsx(
+                        "w-3.5 h-3.5 transition-colors",
+                        isExpanded ? "text-[#E8955A]" : "text-[#444] group-hover:text-[#666]"
+                      )}
+                    />
+                  </div>
+                  <span
+                    className={clsx(
+                      "text-sm font-medium transition-colors",
+                      isExpanded ? "text-white" : "text-[#666] group-hover:text-[#999]"
+                    )}
+                  >
                     {section.title}
                   </span>
                 </div>
                 <ChevronRight
                   className={clsx(
-                    "w-3.5 h-3.5 text-[#444] transition-transform duration-200",
-                    isExpanded && "rotate-90"
+                    "w-3 h-3 transition-transform duration-200",
+                    isExpanded ? "rotate-90 text-[#E8955A]" : "text-[#333]"
                   )}
                 />
               </button>
 
               {isExpanded && (
-                <div className="ml-4 pl-3 border-l border-[#1e1e2e] mt-1 mb-2 space-y-0.5">
+                <div className="ml-5 pl-3 border-l border-[#1e1e2e] mt-0.5 mb-1.5 space-y-0.5">
                   {section.items.map((item) => (
                     <button
                       key={item.id}
                       onClick={() => handleItemClick(item)}
                       className={clsx(
-                        "block w-full text-left px-2 py-1.5 rounded text-xs transition-colors",
+                        "block w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-all",
                         activeItem === item.id
-                          ? "text-[#E8955A] bg-[#E8955A0a]"
-                          : "text-[#555] hover:text-[#888]"
+                          ? "text-[#E8955A] bg-[#E8955A0a] font-medium"
+                          : "text-[#444] hover:text-[#888] hover:bg-[#111118]"
                       )}
                     >
                       {item.label}

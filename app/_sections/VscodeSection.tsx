@@ -227,12 +227,12 @@ function VSCodeMockup() {
 
 export function VscodeSection() {
   return (
-    <section className="py-28 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      <div className="absolute inset-0 bg-grid opacity-30" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[400px] rounded-full bg-[#5865F208] blur-[120px]" />
-      <div className="glow-line opacity-20 absolute top-0 left-0 right-0" />
+    <section className="bg-dark-section relative overflow-hidden">
+      <div className="divider-glow" />
+      <div className="absolute inset-0 bg-grid opacity-25 pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[400px] rounded-full bg-[#5865F20a] blur-[140px] pointer-events-none" />
 
-      <div className="max-w-6xl mx-auto relative z-10">
+      <div className="container py-24 lg:py-36 relative z-10">
 
         {/* Badge */}
         <div className="flex justify-center mb-6">
