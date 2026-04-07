@@ -258,17 +258,27 @@ body {
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
 }
 
-/* ─── Marquee animation ──────────────────────────────────────── */
+/* ─── Marquee animations ─────────────────────────────────────── */
 @keyframes marquee {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-33.333%); }
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(-100% - var(--gap, 1rem))); }
+}
+@keyframes marquee-vertical {
+  from { transform: translateY(0); }
+  to   { transform: translateY(calc(-100% - var(--gap, 1rem))); }
 }
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 28s linear infinite;
+  animation: marquee var(--duration, 28s) linear infinite;
 }
-.animate-marquee:hover { animation-play-state: paused; }
+.animate-marquee-vertical {
+  display: flex;
+  flex-direction: column;
+  animation: marquee-vertical var(--duration, 40s) linear infinite;
+}
+.animate-marquee:hover,
+.animate-marquee-vertical:hover { animation-play-state: paused; }
 
 /* ─── Card hover glow border ──────────────────────────────────── */
 .card-hover {
@@ -687,4 +697,125 @@ body {
   font-family: var(--font-geist-mono, monospace);
   letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+
+/* ─── Light Theme ────────────────────────────────────────────── */
+[data-theme="light"] {
+  --background: #f7f7fb;
+  --foreground: #0f0f1a;
+  --primary: #E8955A;
+  --primary-hover: #D4603A;
+  --secondary: #ededf4;
+  --card: #ffffff;
+  --card-strong: #f2f2f7;
+  --border: #dcdce8;
+  --border-soft: rgba(0, 0, 0, 0.06);
+  --muted: #555;
+  --muted-dim: #777;
+  --muted-faint: #aaa;
+}
+
+[data-theme="light"] body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Section / page backgrounds */
+[data-theme="light"] .bg-\[\#0a0a0f\],
+[data-theme="light"] .min-h-screen.bg-\[\#0a0a0f\] {
+  background-color: var(--background) !important;
+}
+
+[data-theme="light"] .bg-\[\#111118\],
+[data-theme="light"] .bg-\[\#16161f\] {
+  background-color: var(--card) !important;
+}
+
+[data-theme="light"] .bg-\[\#0d0d14\] {
+  background-color: var(--secondary) !important;
+}
+
+[data-theme="light"] .bg-dark-section {
+  background: var(--secondary) !important;
+}
+
+[data-theme="light"] .bg-radial-gradient {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(232,149,90,0.06) 0%, transparent 60%),
+    var(--background) !important;
+}
+
+/* Nav */
+[data-theme="light"] .nav-blur {
+  background: rgba(247,247,251,0.9) !important;
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+}
+
+/* Text overrides */
+[data-theme="light"] .text-white { color: var(--foreground) !important; }
+
+[data-theme="light"] .text-\[\#e8e8f0\],
+[data-theme="light"] .text-\[\#ccc\],
+[data-theme="light"] .text-\[\#aaa\] { color: #333 !important; }
+
+[data-theme="light"] .text-\[\#999\],
+[data-theme="light"] .text-\[\#888\] { color: #555 !important; }
+
+[data-theme="light"] .text-\[\#777\],
+[data-theme="light"] .text-\[\#666\] { color: #666 !important; }
+
+[data-theme="light"] .text-\[\#555\] { color: #777 !important; }
+
+[data-theme="light"] .text-\[\#444\],
+[data-theme="light"] .text-\[\#3a3a4a\] { color: #999 !important; }
+
+[data-theme="light"] .text-\[\#333\] { color: #aaa !important; }
+
+[data-theme="light"] .text-\[\#2a2a3a\] { color: #bbb !important; }
+
+/* Border overrides */
+[data-theme="light"] .border-\[\#1e1e2e\],
+[data-theme="light"] .border-\[\#1a1a24\] {
+  border-color: var(--border) !important;
+}
+
+/* Card / glass overrides */
+[data-theme="light"] .card {
+  background: var(--card);
+  border-color: var(--border);
+}
+
+[data-theme="light"] .card-glass {
+  background: rgba(255,255,255,0.75) !important;
+  border-color: rgba(232,149,90,0.15) !important;
+}
+
+[data-theme="light"] .glass {
+  background: rgba(255,255,255,0.8) !important;
+  border-color: rgba(232,149,90,0.12) !important;
+}
+
+[data-theme="light"] .testimonial-card {
+  background: var(--card);
+  border-color: var(--border);
+}
+
+[data-theme="light"] .code-box {
+  background: var(--secondary) !important;
+  border-color: var(--border) !important;
+}
+
+[data-theme="light"] .shimmer-load {
+  background: linear-gradient(90deg, #e2e2ec 25%, #d5d5e0 50%, #e2e2ec 75%);
+}
+
+/* Gradient overlays (from-background) */
+[data-theme="light"] .from-background {
+  --tw-gradient-from: var(--background);
+}
+
+/* Splash / loading */
+[data-theme="light"] .bg-\[\#07070c\] {
+  background-color: var(--background) !important;
 }

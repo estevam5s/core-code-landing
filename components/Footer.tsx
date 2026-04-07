@@ -60,7 +60,7 @@ export function Footer() {
           <div className="lg:col-span-2 flex flex-col gap-5">
             <Link href="/" className="flex items-center gap-2.5 group w-fit">
               <div className="w-9 h-9 rounded-xl overflow-hidden border border-[#E8955A22] group-hover:border-[#E8955A44] transition-colors">
-                <Image src="/icon.svg" alt="CoreCode" width={36} height={36} />
+                <Image src="/corecode-cli.png" alt="CoreCode" width={36} height={36} className="w-full h-full object-cover" />
               </div>
               <span className="font-bold text-white text-[17px]">CoreCode</span>
             </Link>

@@ -77,6 +77,9 @@ Line.prototype = {
   },
 };
 
+// Track the canvas element for coordinate mapping
+var canvasEl = null;
+
 function onMousemove(e) {
   function o() {
     lines = [];
@@ -84,23 +87,37 @@ function onMousemove(e) {
       lines.push(new Line({ spring: 0.45 + (e / E.trails) * 0.025 }));
   }
   function c(e) {
-    e.touches
-      ? ((pos.x = e.touches[0].pageX), (pos.y = e.touches[0].pageY))
-      : ((pos.x = e.clientX), (pos.y = e.clientY)),
-      e.preventDefault();
+    // Always use clientX/Y and subtract the canvas bounding rect
+    // so the effect is always perfectly under the cursor
+    const rect = canvasEl
+      ? canvasEl.getBoundingClientRect()
+      : { left: 0, top: 0 };
+    if (e.touches) {
+      pos.x = e.touches[0].clientX - rect.left;
+      pos.y = e.touches[0].clientY - rect.top;
+    } else {
+      pos.x = e.clientX - rect.left;
+      pos.y = e.clientY - rect.top;
+    }
+    e.preventDefault();
   }
   function l(e) {
-    1 == e.touches.length &&
-      ((pos.x = e.touches[0].pageX), (pos.y = e.touches[0].pageY));
+    if (e.touches.length === 1) {
+      const rect = canvasEl
+        ? canvasEl.getBoundingClientRect()
+        : { left: 0, top: 0 };
+      pos.x = e.touches[0].clientX - rect.left;
+      pos.y = e.touches[0].clientY - rect.top;
+    }
   }
-  document.removeEventListener("mousemove", onMousemove),
-    document.removeEventListener("touchstart", onMousemove),
-    document.addEventListener("mousemove", c),
-    document.addEventListener("touchmove", c),
-    document.addEventListener("touchstart", l),
-    c(e),
-    o(),
-    render();
+  document.removeEventListener("mousemove", onMousemove);
+  document.removeEventListener("touchstart", onMousemove);
+  document.addEventListener("mousemove", c);
+  document.addEventListener("touchmove", c, { passive: false });
+  document.addEventListener("touchstart", l);
+  c(e);
+  o();
+  render();
 }
 
 function render() {
@@ -120,14 +137,17 @@ function render() {
 }
 
 function resizeCanvas() {
-  ctx.canvas.width = window.innerWidth;
-  ctx.canvas.height = window.innerHeight;
+  if (!canvasEl) return;
+  // Use the canvas element's actual rendered dimensions
+  const rect = canvasEl.getBoundingClientRect();
+  ctx.canvas.width = rect.width;
+  ctx.canvas.height = rect.height;
 }
 
 var ctx,
   f,
   e = 0,
-  pos = {},
+  pos = { x: 0, y: 0 },
   lines = [],
   E = {
     debug: true,
@@ -146,7 +166,9 @@ function Node() {
 }
 
 export const renderCanvas = function () {
-  ctx = document.getElementById("hero-canvas").getContext("2d");
+  canvasEl = document.getElementById("hero-canvas");
+  if (!canvasEl) return;
+  ctx = canvasEl.getContext("2d");
   ctx.running = true;
   ctx.frame = 1;
   f = new n({
