@@ -2,6 +2,7 @@
 
 import { CopyButton } from "@/components/CopyButton";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { TRACKED_CURL_CMD } from "@/lib/install-command";
 
 function CodeBlock({ code, lang = "bash" }: { code: string; lang?: string }) {
   return (
@@ -120,7 +121,7 @@ export function DocsContent() {
           <CodeBlock code={`npm install -g @estevamsl/corecode`} />
 
           <p className="text-[#666] text-sm font-semibold mb-2 mt-4">{d.sections.installCurl}</p>
-          <CodeBlock code={`curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh`} />
+          <CodeBlock code={TRACKED_CURL_CMD} />
 
           <p className="text-[#666] text-sm font-semibold mb-2 mt-4">{d.sections.installVerify}</p>
           <CodeBlock code={`corecode --version\n# CoreCode v0.1.9`} />
@@ -283,7 +284,7 @@ corecode --provider openai-compatible --model meta-llama/llama-3-70b`} />
 
         <SubSection id="doc-diff-apply" title={d.sections.applyingDiffs}>
           <p className="text-[#888] mb-3">
-            {d.sections.applyingDiffsDesc} <InlineCode>// FILE: path/to/file</InlineCode>. {d.sections.applyingDiffsDescEnd}
+            {d.sections.applyingDiffsDesc} <InlineCode>{"// FILE: path/to/file"}</InlineCode>. {d.sections.applyingDiffsDescEnd}
           </p>
           <CodeBlock code={`> refactor the auth function in src/auth.ts to use async/await
 

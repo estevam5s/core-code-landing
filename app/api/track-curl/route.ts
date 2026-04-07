@@ -1,20 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase-server";
+import { registerCurlDownload } from "@/lib/curl-downloads";
 
 async function trackDownload(req: NextRequest) {
-  const supabase = createServerClient();
-
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown";
-
-  const { error } = await supabase.from("curl_downloads").insert({
-    ip,
-    user_agent: req.headers.get("user-agent") || null,
-    referrer: req.headers.get("referer") || null,
-  });
-
+  const error = await registerCurlDownload(req);
   if (error) {
     console.error("track-curl insert error:", error);
     return NextResponse.json({ ok: false }, { status: 500 });
@@ -23,7 +11,7 @@ async function trackDownload(req: NextRequest) {
   return NextResponse.json({ ok: true });
 }
 
-// Called by install.sh (curl -s GET request)
+// Legacy endpoint kept for compatibility
 export async function GET(req: NextRequest) {
   try {
     return await trackDownload(req);
@@ -33,7 +21,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// Called by CopyButton on the website
+// Reserved for explicit client-side events if needed in the future
 export async function POST(req: NextRequest) {
   try {
     return await trackDownload(req);

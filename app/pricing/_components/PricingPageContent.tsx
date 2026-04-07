@@ -6,9 +6,10 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { CopyButton } from "@/components/CopyButton";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { NPM_INSTALL_CMD, TRACKED_CURL_CMD } from "@/lib/install-command";
 
-const CURL_CMD = "curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh";
-const NPM_CMD = "npm install -g @estevamsl/corecode";
+const CURL_CMD = TRACKED_CURL_CMD;
+const NPM_CMD = NPM_INSTALL_CMD;
 
 const FEATURES = {
   pt: [

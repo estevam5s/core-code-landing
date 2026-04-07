@@ -4,6 +4,7 @@ import "./globals.css";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { SplashScreen } from "@/components/SplashScreen";
+import { TRACKED_CURL_CMD } from "@/lib/install-command";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -164,7 +165,7 @@ export default function RootLayout({
                 operatingSystem: "macOS, Linux, Windows",
                 url: BASE_URL,
                 downloadUrl: "https://www.npmjs.com/package/@estevamsl/corecode",
-                installUrl: "https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh",
+                installUrl: "https://core-code-landing.vercel.app/install",
                 softwareVersion: "0.2.4",
                 releaseNotes: `${BASE_URL}/changelog`,
                 screenshot: `${BASE_URL}/og-image.png`,
@@ -260,7 +261,7 @@ export default function RootLayout({
                     name: "Como instalar o CoreCode?",
                     acceptedAnswer: {
                       "@type": "Answer",
-                      text: "Instale via npm: npm install -g @estevamsl/corecode. Ou via curl: curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh. Requer Node.js 20+.",
+                      text: `Instale via npm: npm install -g @estevamsl/corecode. Ou via curl: ${TRACKED_CURL_CMD}. Requer Node.js 20+.`,
                     },
                   },
                   {

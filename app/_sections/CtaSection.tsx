@@ -4,9 +4,10 @@ import { useState } from "react";
 import { CopyButton } from "@/components/CopyButton";
 import { ArrowRight, Package, Star, GitFork, Zap, Shield, Heart } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { NPM_INSTALL_CMD, TRACKED_CURL_CMD } from "@/lib/install-command";
 
-const CURL_CMD = "curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh";
-const NPM_CMD = "npm install -g @estevamsl/corecode";
+const CURL_CMD = TRACKED_CURL_CMD;
+const NPM_CMD = NPM_INSTALL_CMD;
 
 const SOCIAL_PROOF = [
   { label: "GitHub Stars", value: "2.4k+", icon: Star },

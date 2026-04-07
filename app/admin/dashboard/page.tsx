@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
+import { TRACKED_CURL_CMD } from "@/lib/install-command";
 import {
   Terminal, Download, Package, TrendingUp, TrendingDown,
   Users, RefreshCw, LogOut, BarChart2, Clock, Globe,
@@ -534,7 +535,7 @@ export default function AdminDashboardPage() {
                 {[
                   { label: "npm", cmd: "npm install -g @estevamsl/corecode" },
                   { label: "npx", cmd: "npx @estevamsl/corecode" },
-                  { label: "curl", cmd: "curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh" },
+                  { label: "curl", cmd: TRACKED_CURL_CMD },
                 ].map((c) => (
                   <div key={c.label} className="flex items-center gap-3 p-3 rounded-lg bg-[#080810] border border-[#1a1a24]">
                     <span className="text-xs text-[#E8955A] font-mono w-8 flex-shrink-0">{c.label}</span>

@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { X, Copy, Check, Loader2, QrCode, ShieldCheck, Clock, Terminal, RefreshCw } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { TRACKED_CURL_CMD } from "@/lib/install-command";
 
-const CURL_CMD =
-  "curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh";
+const CURL_CMD = TRACKED_CURL_CMD;
 
 const UI = {
   pt: {
@@ -237,21 +237,37 @@ export function PaymentModal({ open, onClose }: Props) {
   useEffect(() => {
     if (status === "pending" && countdownSec === 0 && pix?.expiresAt) {
       stopPolling();
-      setStatus("expired");
+      const timeoutId = window.setTimeout(() => setStatus("expired"), 0);
+      return () => window.clearTimeout(timeoutId);
     }
   }, [countdownSec, status, pix, stopPolling]);
 
   // Create payment when modal opens
   useEffect(() => {
-    if (open && status === "idle") createPayment();
+    let timeoutId: number | null = null;
+
+    if (open && status === "idle") {
+      timeoutId = window.setTimeout(() => {
+        void createPayment();
+      }, 0);
+    }
+
     if (!open) {
       stopPolling();
-      setStatus("idle");
-      setPix(null);
-      setPixCopied(false);
-      setCmdCopied(false);
+      timeoutId = window.setTimeout(() => {
+        setStatus("idle");
+        setPix(null);
+        setPixCopied(false);
+        setCmdCopied(false);
+      }, 0);
     }
-  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    return () => {
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
+    };
+  }, [open, status, createPayment, stopPolling]);
 
   const copyPix = () => {
     if (!pix?.brCode) return;
