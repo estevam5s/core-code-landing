@@ -1,18 +1,21 @@
-// @ts-nocheck
+let animationFrameId = null;
+let cleanupCanvasListeners = null;
+let mouseMoveHandler = null;
+
 function n(e) {
   this.init(e || {});
 }
 n.prototype = {
-  init: function (e) {
-    this.phase = e.phase || 0;
-    this.offset = e.offset || 0;
-    this.frequency = e.frequency || 0.001;
-    this.amplitude = e.amplitude || 1;
+  init: function (config) {
+    this.phase = config.phase || 0;
+    this.offset = config.offset || 0;
+    this.frequency = config.frequency || 0.001;
+    this.amplitude = config.amplitude || 1;
   },
   update: function () {
     return (
-      (this.phase += this.frequency),
-      (e = this.offset + Math.sin(this.phase) * this.amplitude)
+      this.phase += this.frequency,
+      e = this.offset + Math.sin(this.phase) * this.amplitude
     );
   },
   value: function () {
@@ -25,97 +28,95 @@ function Line(e) {
 }
 
 Line.prototype = {
-  init: function (e) {
-    this.spring = e.spring + 0.1 * Math.random() - 0.05;
+  init: function (config) {
+    this.spring = config.spring + 0.1 * Math.random() - 0.05;
     this.friction = E.friction + 0.01 * Math.random() - 0.005;
     this.nodes = [];
-    for (var t, n = 0; n < E.size; n++) {
-      t = new Node();
-      t.x = pos.x;
-      t.y = pos.y;
-      this.nodes.push(t);
+    for (let index = 0; index < E.size; index++) {
+      const node = new Node();
+      node.x = pos.x;
+      node.y = pos.y;
+      this.nodes.push(node);
     }
   },
   update: function () {
-    let e = this.spring,
-      t = this.nodes[0];
-    t.vx += (pos.x - t.x) * e;
-    t.vy += (pos.y - t.y) * e;
-    for (var n, i = 0, a = this.nodes.length; i < a; i++)
-      (t = this.nodes[i]),
-        0 < i &&
-          ((n = this.nodes[i - 1]),
-          (t.vx += (n.x - t.x) * e),
-          (t.vy += (n.y - t.y) * e),
-          (t.vx += n.vx * E.dampening),
-          (t.vy += n.vy * E.dampening)),
-        (t.vx *= this.friction),
-        (t.vy *= this.friction),
-        (t.x += t.vx),
-        (t.y += t.vy),
-        (e *= E.tension);
+    let spring = this.spring;
+    let node = this.nodes[0];
+    node.vx += (pos.x - node.x) * spring;
+    node.vy += (pos.y - node.y) * spring;
+
+    for (let index = 0; index < this.nodes.length; index++) {
+      node = this.nodes[index];
+
+      if (index > 0) {
+        const previousNode = this.nodes[index - 1];
+        node.vx += (previousNode.x - node.x) * spring;
+        node.vy += (previousNode.y - node.y) * spring;
+        node.vx += previousNode.vx * E.dampening;
+        node.vy += previousNode.vy * E.dampening;
+      }
+
+      node.vx *= this.friction;
+      node.vy *= this.friction;
+      node.x += node.vx;
+      node.y += node.vy;
+      spring *= E.tension;
+    }
   },
   draw: function () {
-    let e,
-      t,
-      n = this.nodes[0].x,
-      i = this.nodes[0].y;
+    let currentNode;
+    let nextNode;
+    let x = this.nodes[0].x;
+    let y = this.nodes[0].y;
     ctx.beginPath();
-    ctx.moveTo(n, i);
-    for (var a = 1, o = this.nodes.length - 2; a < o; a++) {
-      e = this.nodes[a];
-      t = this.nodes[a + 1];
-      n = 0.5 * (e.x + t.x);
-      i = 0.5 * (e.y + t.y);
-      ctx.quadraticCurveTo(e.x, e.y, n, i);
+    ctx.moveTo(x, y);
+    let index = 1;
+    const lastCurveIndex = this.nodes.length - 2;
+
+    for (; index < lastCurveIndex; index++) {
+      currentNode = this.nodes[index];
+      nextNode = this.nodes[index + 1];
+      x = 0.5 * (currentNode.x + nextNode.x);
+      y = 0.5 * (currentNode.y + nextNode.y);
+      ctx.quadraticCurveTo(currentNode.x, currentNode.y, x, y);
     }
-    e = this.nodes[a];
-    t = this.nodes[a + 1];
-    ctx.quadraticCurveTo(e.x, e.y, t.x, t.y);
+
+    currentNode = this.nodes[index];
+    nextNode = this.nodes[index + 1];
+    ctx.quadraticCurveTo(currentNode.x, currentNode.y, nextNode.x, nextNode.y);
     ctx.stroke();
     ctx.closePath();
   },
 };
 
 // Track the canvas element for coordinate mapping
-var canvasEl = null;
+let canvasEl = null;
 
-function onMousemove(e) {
+function onMousemove(event) {
   function o() {
     lines = [];
-    for (let e = 0; e < E.trails; e++)
-      lines.push(new Line({ spring: 0.45 + (e / E.trails) * 0.025 }));
+    for (let trailIndex = 0; trailIndex < E.trails; trailIndex++) {
+      lines.push(new Line({ spring: 0.45 + (trailIndex / E.trails) * 0.025 }));
+    }
   }
-  function c(e) {
+  function c(moveEvent) {
     // Always use clientX/Y and subtract the canvas bounding rect
     // so the effect is always perfectly under the cursor
     const rect = canvasEl
       ? canvasEl.getBoundingClientRect()
       : { left: 0, top: 0 };
-    if (e.touches) {
-      pos.x = e.touches[0].clientX - rect.left;
-      pos.y = e.touches[0].clientY - rect.top;
+    if (moveEvent.touches) {
+      pos.x = moveEvent.touches[0].clientX - rect.left;
+      pos.y = moveEvent.touches[0].clientY - rect.top;
     } else {
-      pos.x = e.clientX - rect.left;
-      pos.y = e.clientY - rect.top;
-    }
-    e.preventDefault();
-  }
-  function l(e) {
-    if (e.touches.length === 1) {
-      const rect = canvasEl
-        ? canvasEl.getBoundingClientRect()
-        : { left: 0, top: 0 };
-      pos.x = e.touches[0].clientX - rect.left;
-      pos.y = e.touches[0].clientY - rect.top;
+      pos.x = moveEvent.clientX - rect.left;
+      pos.y = moveEvent.clientY - rect.top;
     }
   }
   document.removeEventListener("mousemove", onMousemove);
-  document.removeEventListener("touchstart", onMousemove);
-  document.addEventListener("mousemove", c);
-  document.addEventListener("touchmove", c, { passive: false });
-  document.addEventListener("touchstart", l);
-  c(e);
+  mouseMoveHandler = c;
+  document.addEventListener("mousemove", mouseMoveHandler);
+  c(event);
   o();
   render();
 }
@@ -127,12 +128,13 @@ function render() {
     ctx.globalCompositeOperation = "lighter";
     ctx.strokeStyle = "hsla(" + Math.round(f.update()) + ",100%,50%,0.025)";
     ctx.lineWidth = 10;
-    for (var e, t = 0; t < E.trails; t++) {
-      (e = lines[t]).update();
-      e.draw();
+    for (let trailIndex = 0; trailIndex < E.trails; trailIndex++) {
+      const line = lines[trailIndex];
+      line.update();
+      line.draw();
     }
     ctx.frame++;
-    window.requestAnimationFrame(render);
+    animationFrameId = window.requestAnimationFrame(render);
   }
 }
 
@@ -144,19 +146,19 @@ function resizeCanvas() {
   ctx.canvas.height = rect.height;
 }
 
-var ctx,
-  f,
-  e = 0,
-  pos = { x: 0, y: 0 },
-  lines = [],
-  E = {
-    debug: true,
-    friction: 0.5,
-    trails: 80,
-    size: 50,
-    dampening: 0.025,
-    tension: 0.99,
-  };
+let ctx;
+let f;
+let e = 0;
+const pos = { x: 0, y: 0 };
+let lines = [];
+const E = {
+  debug: true,
+  friction: 0.5,
+  trails: 80,
+  size: 50,
+  dampening: 0.025,
+  tension: 0.99,
+};
 
 function Node() {
   this.x = 0;
@@ -166,6 +168,7 @@ function Node() {
 }
 
 export const renderCanvas = function () {
+  cleanupCanvas();
   canvasEl = document.getElementById("hero-canvas");
   if (!canvasEl) return;
   ctx = canvasEl.getContext("2d");
@@ -177,18 +180,54 @@ export const renderCanvas = function () {
     frequency: 0.0015,
     offset: 285,
   });
-  document.addEventListener("mousemove", onMousemove);
-  document.addEventListener("touchstart", onMousemove);
-  document.body.addEventListener("orientationchange", resizeCanvas);
-  window.addEventListener("resize", resizeCanvas);
-  window.addEventListener("focus", () => {
+  const handleFocus = () => {
     if (!ctx.running) {
       ctx.running = true;
       render();
     }
-  });
-  window.addEventListener("blur", () => {
-    ctx.running = true;
-  });
+  };
+  const handleBlur = () => {
+    ctx.running = false;
+  };
+
+  document.addEventListener("mousemove", onMousemove);
+  window.addEventListener("resize", resizeCanvas);
+  window.addEventListener("orientationchange", resizeCanvas);
+  window.addEventListener("focus", handleFocus);
+  window.addEventListener("blur", handleBlur);
   resizeCanvas();
+
+  cleanupCanvasListeners = () => {
+    document.removeEventListener("mousemove", onMousemove);
+    if (mouseMoveHandler) {
+      document.removeEventListener("mousemove", mouseMoveHandler);
+      mouseMoveHandler = null;
+    }
+    window.removeEventListener("resize", resizeCanvas);
+    window.removeEventListener("orientationchange", resizeCanvas);
+    window.removeEventListener("focus", handleFocus);
+    window.removeEventListener("blur", handleBlur);
+  };
+
+  return cleanupCanvas;
+};
+
+export const cleanupCanvas = function () {
+  if (cleanupCanvasListeners) {
+    cleanupCanvasListeners();
+    cleanupCanvasListeners = null;
+  }
+
+  if (animationFrameId !== null) {
+    window.cancelAnimationFrame(animationFrameId);
+    animationFrameId = null;
+  }
+
+  if (ctx) {
+    ctx.running = false;
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  }
+
+  canvasEl = null;
+  lines = [];
 };

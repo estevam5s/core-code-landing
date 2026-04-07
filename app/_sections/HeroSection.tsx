@@ -5,7 +5,7 @@ import { Terminal } from "@/components/Terminal";
 import { CopyButton } from "@/components/CopyButton";
 import { ArrowRight, Star, Zap, Package, Shield, GitFork } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { renderCanvas } from "@/components/ui/canvas";
+import { cleanupCanvas, renderCanvas } from "@/components/ui/canvas";
 
 const CURL_CMD = "curl -fsSL https://raw.githubusercontent.com/estevam5s/CoreCode/main/install.sh | sh";
 const NPM_CMD = "npm install -g @estevamsl/corecode";
@@ -34,11 +34,25 @@ function ProviderPill({ name, delay }: { name: string; delay: number }) {
 export function HeroSection() {
   const { t } = useLanguage();
   const [installTab, setInstallTab] = useState<"npm" | "curl">("npm");
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    renderCanvas();
+    const mediaQuery = window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)");
+
+    const syncCanvasMode = () => {
+      if (mediaQuery.matches) {
+        renderCanvas();
+      } else {
+        cleanupCanvas();
+      }
+    };
+
+    syncCanvasMode();
+    mediaQuery.addEventListener("change", syncCanvasMode);
+
+    return () => {
+      mediaQuery.removeEventListener("change", syncCanvasMode);
+      cleanupCanvas();
+    };
   }, []);
 
   const cmd = installTab === "curl" ? CURL_CMD : NPM_CMD;
@@ -58,7 +72,7 @@ export function HeroSection() {
       {/* Canvas */}
       <canvas
         id="hero-canvas"
-        className="pointer-events-none absolute inset-0 w-full h-full opacity-25"
+        className="pointer-events-none absolute inset-0 hidden lg:block w-full h-full opacity-25"
       />
 
       {/* Main content */}
@@ -192,19 +206,17 @@ export function HeroSection() {
       </div>
 
       {/* Provider pill row */}
-      {mounted && (
-        <div className="relative z-10 container pb-12">
-          <p className="text-label text-[#2a2a3a] mb-4">Compatível com</p>
-          <div className="flex flex-wrap gap-2">
-            {PROVIDERS.map((p, i) => (
-              <ProviderPill key={p} name={p} delay={i * 60} />
-            ))}
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-dashed border-[#1e1e2e] text-[11px] text-[#2a2a3a] font-mono">
-              +340 via OpenRouter
-            </span>
-          </div>
+      <div className="relative z-10 container pb-12">
+        <p className="text-label text-[#2a2a3a] mb-4">Compatível com</p>
+        <div className="flex flex-wrap gap-2">
+          {PROVIDERS.map((p, i) => (
+            <ProviderPill key={p} name={p} delay={i * 60} />
+          ))}
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-dashed border-[#1e1e2e] text-[11px] text-[#2a2a3a] font-mono">
+            +340 via OpenRouter
+          </span>
         </div>
-      )}
+      </div>
 
       {/* Bottom fade */}
       <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#0a0a0f] to-transparent pointer-events-none" />
