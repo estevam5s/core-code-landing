@@ -1,45 +1,87 @@
-let animationFrameId = null;
-let cleanupCanvasListeners = null;
-let mouseMoveHandler = null;
-
-function n(e) {
-  this.init(e || {});
-}
-n.prototype = {
-  init: function (config) {
-    this.phase = config.phase || 0;
-    this.offset = config.offset || 0;
-    this.frequency = config.frequency || 0.001;
-    this.amplitude = config.amplitude || 1;
-  },
-  update: function () {
-    return (
-      this.phase += this.frequency,
-      e = this.offset + Math.sin(this.phase) * this.amplitude
-    );
-  },
-  value: function () {
-    return e;
-  },
+type CanvasContext = CanvasRenderingContext2D & {
+  running: boolean;
+  frame: number;
 };
 
-function Line(e) {
-  this.init(e || {});
+type OscillatorConfig = {
+  phase?: number;
+  offset?: number;
+  frequency?: number;
+  amplitude?: number;
+};
+
+type TrailConfig = {
+  spring: number;
+};
+
+class NodePoint {
+  x = 0;
+  y = 0;
+  vx = 0;
+  vy = 0;
 }
 
-Line.prototype = {
-  init: function (config) {
+const EFFECT_CONFIG = {
+  friction: 0.5,
+  trails: 80,
+  size: 50,
+  dampening: 0.025,
+  tension: 0.99,
+} as const;
+
+let animationFrameId: number | null = null;
+let cleanupCanvasListeners: (() => void) | null = null;
+let mouseMoveHandler: ((event: MouseEvent) => void) | null = null;
+let canvasEl: HTMLCanvasElement | null = null;
+let ctx: CanvasContext | null = null;
+let oscillator: Oscillator | null = null;
+let currentHue = 0;
+const pos = { x: 0, y: 0 };
+let lines: Line[] = [];
+
+class Oscillator {
+  phase: number;
+  offset: number;
+  frequency: number;
+  amplitude: number;
+
+  constructor(config: OscillatorConfig = {}) {
+    this.phase = config.phase ?? 0;
+    this.offset = config.offset ?? 0;
+    this.frequency = config.frequency ?? 0.001;
+    this.amplitude = config.amplitude ?? 1;
+  }
+
+  update() {
+    this.phase += this.frequency;
+    currentHue = this.offset + Math.sin(this.phase) * this.amplitude;
+    return currentHue;
+  }
+
+  value() {
+    return currentHue;
+  }
+}
+
+class Line {
+  spring: number;
+  friction: number;
+  nodes: NodePoint[];
+
+  constructor(config: TrailConfig) {
     this.spring = config.spring + 0.1 * Math.random() - 0.05;
-    this.friction = E.friction + 0.01 * Math.random() - 0.005;
+    this.friction = EFFECT_CONFIG.friction + 0.01 * Math.random() - 0.005;
     this.nodes = [];
-    for (let index = 0; index < E.size; index++) {
-      const node = new Node();
+
+    for (let index = 0; index < EFFECT_CONFIG.size; index++) {
+      const node = new NodePoint();
       node.x = pos.x;
       node.y = pos.y;
       this.nodes.push(node);
     }
-  },
-  update: function () {
+  }
+
+  update() {
     let spring = this.spring;
     let node = this.nodes[0];
     node.vx += (pos.x - node.x) * spring;
@@ -52,24 +94,29 @@ Line.prototype = {
         const previousNode = this.nodes[index - 1];
         node.vx += (previousNode.x - node.x) * spring;
         node.vy += (previousNode.y - node.y) * spring;
-        node.vx += previousNode.vx * E.dampening;
-        node.vy += previousNode.vy * E.dampening;
+        node.vx += previousNode.vx * EFFECT_CONFIG.dampening;
+        node.vy += previousNode.vy * EFFECT_CONFIG.dampening;
       }
 
       node.vx *= this.friction;
       node.vy *= this.friction;
       node.x += node.vx;
       node.y += node.vy;
-      spring *= E.tension;
+      spring *= EFFECT_CONFIG.tension;
     }
-  },
-  draw: function () {
-    let currentNode;
-    let nextNode;
+  }
+
+  draw() {
+    if (!ctx) return;
+
+    let currentNode: NodePoint;
+    let nextNode: NodePoint;
     let x = this.nodes[0].x;
     let y = this.nodes[0].y;
+
     ctx.beginPath();
     ctx.moveTo(x, y);
+
     let index = 1;
     const lastCurveIndex = this.nodes.length - 2;
 
@@ -86,108 +133,94 @@ Line.prototype = {
     ctx.quadraticCurveTo(currentNode.x, currentNode.y, nextNode.x, nextNode.y);
     ctx.stroke();
     ctx.closePath();
-  },
-};
-
-// Track the canvas element for coordinate mapping
-let canvasEl = null;
-
-function onMousemove(event) {
-  function o() {
-    lines = [];
-    for (let trailIndex = 0; trailIndex < E.trails; trailIndex++) {
-      lines.push(new Line({ spring: 0.45 + (trailIndex / E.trails) * 0.025 }));
-    }
   }
-  function c(moveEvent) {
-    // Always use clientX/Y and subtract the canvas bounding rect
-    // so the effect is always perfectly under the cursor
-    const rect = canvasEl
-      ? canvasEl.getBoundingClientRect()
-      : { left: 0, top: 0 };
-    if (moveEvent.touches) {
-      pos.x = moveEvent.touches[0].clientX - rect.left;
-      pos.y = moveEvent.touches[0].clientY - rect.top;
-    } else {
-      pos.x = moveEvent.clientX - rect.left;
-      pos.y = moveEvent.clientY - rect.top;
-    }
+}
+
+function seedLines() {
+  lines = [];
+
+  for (let trailIndex = 0; trailIndex < EFFECT_CONFIG.trails; trailIndex++) {
+    lines.push(new Line({ spring: 0.45 + (trailIndex / EFFECT_CONFIG.trails) * 0.025 }));
   }
+}
+
+function trackCursor(event: MouseEvent) {
+  const rect = canvasEl?.getBoundingClientRect() ?? { left: 0, top: 0 };
+  pos.x = event.clientX - rect.left;
+  pos.y = event.clientY - rect.top;
+}
+
+function onMousemove(event: MouseEvent) {
   document.removeEventListener("mousemove", onMousemove);
-  mouseMoveHandler = c;
+
+  mouseMoveHandler = trackCursor;
   document.addEventListener("mousemove", mouseMoveHandler);
-  c(event);
-  o();
+
+  trackCursor(event);
+  seedLines();
   render();
 }
 
 function render() {
-  if (ctx.running) {
-    ctx.globalCompositeOperation = "source-over";
-    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    ctx.globalCompositeOperation = "lighter";
-    ctx.strokeStyle = "hsla(" + Math.round(f.update()) + ",100%,50%,0.025)";
-    ctx.lineWidth = 10;
-    for (let trailIndex = 0; trailIndex < E.trails; trailIndex++) {
-      const line = lines[trailIndex];
-      line.update();
-      line.draw();
-    }
-    ctx.frame++;
-    animationFrameId = window.requestAnimationFrame(render);
+  if (!ctx?.running || !oscillator) return;
+
+  ctx.globalCompositeOperation = "source-over";
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.globalCompositeOperation = "lighter";
+  ctx.strokeStyle = `hsla(${Math.round(oscillator.update())},100%,50%,0.025)`;
+  ctx.lineWidth = 10;
+
+  for (let trailIndex = 0; trailIndex < EFFECT_CONFIG.trails; trailIndex++) {
+    const line = lines[trailIndex];
+    line?.update();
+    line?.draw();
   }
+
+  ctx.frame++;
+  animationFrameId = window.requestAnimationFrame(render);
 }
 
 function resizeCanvas() {
-  if (!canvasEl) return;
-  // Use the canvas element's actual rendered dimensions
+  if (!canvasEl || !ctx) return;
+
   const rect = canvasEl.getBoundingClientRect();
   ctx.canvas.width = rect.width;
   ctx.canvas.height = rect.height;
 }
 
-let ctx;
-let f;
-let e = 0;
-const pos = { x: 0, y: 0 };
-let lines = [];
-const E = {
-  debug: true,
-  friction: 0.5,
-  trails: 80,
-  size: 50,
-  dampening: 0.025,
-  tension: 0.99,
-};
-
-function Node() {
-  this.x = 0;
-  this.y = 0;
-  this.vy = 0;
-  this.vx = 0;
-}
-
-export const renderCanvas = function () {
+export const renderCanvas = function renderCanvas() {
   cleanupCanvas();
-  canvasEl = document.getElementById("hero-canvas");
+
+  canvasEl = document.getElementById("hero-canvas") as HTMLCanvasElement | null;
   if (!canvasEl) return;
-  ctx = canvasEl.getContext("2d");
+
+  const nextContext = canvasEl.getContext("2d");
+  if (!nextContext) return;
+
+  ctx = nextContext as CanvasContext;
   ctx.running = true;
   ctx.frame = 1;
-  f = new n({
+
+  oscillator = new Oscillator({
     phase: Math.random() * 2 * Math.PI,
     amplitude: 85,
     frequency: 0.0015,
     offset: 285,
   });
+
   const handleFocus = () => {
+    if (!ctx) return;
+
     if (!ctx.running) {
       ctx.running = true;
       render();
     }
   };
+
   const handleBlur = () => {
-    ctx.running = false;
+    if (ctx) {
+      ctx.running = false;
+    }
   };
 
   document.addEventListener("mousemove", onMousemove);
@@ -199,10 +232,12 @@ export const renderCanvas = function () {
 
   cleanupCanvasListeners = () => {
     document.removeEventListener("mousemove", onMousemove);
+
     if (mouseMoveHandler) {
       document.removeEventListener("mousemove", mouseMoveHandler);
       mouseMoveHandler = null;
     }
+
     window.removeEventListener("resize", resizeCanvas);
     window.removeEventListener("orientationchange", resizeCanvas);
     window.removeEventListener("focus", handleFocus);
@@ -212,7 +247,7 @@ export const renderCanvas = function () {
   return cleanupCanvas;
 };
 
-export const cleanupCanvas = function () {
+export const cleanupCanvas = function cleanupCanvas() {
   if (cleanupCanvasListeners) {
     cleanupCanvasListeners();
     cleanupCanvasListeners = null;
@@ -229,5 +264,6 @@ export const cleanupCanvas = function () {
   }
 
   canvasEl = null;
+  oscillator = null;
   lines = [];
 };
