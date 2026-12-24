@@ -1,0 +1,45 @@
+{
+  "name": "CoreCode — CLI de IA para Desenvolvedores",
+  "short_name": "CoreCode",
+  "description": "CLI open source com suporte a Groq, OpenAI, Gemini, Anthropic, Ollama e 348 modelos. Zero lock-in.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0f",
+  "theme_color": "#E8955A",
+  "orientation": "portrait-primary",
+  "categories": ["developer", "productivity", "utilities"],
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/og-image.png",
+      "sizes": "1200x630",
+      "type": "image/png",
+      "label": "CoreCode CLI em ação"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Instalar CoreCode",
+      "url": "/#install",
+      "description": "Ver instruções de instalação"
+    },
+    {
+      "name": "Ver Providers",
+      "url": "/providers",
+      "description": "Todos os modelos suportados"
+    }
+  ]
+}
